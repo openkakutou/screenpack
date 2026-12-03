@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-04
+
 ### Added
 - A team menu per side on the character select (`teamMenu`: modes, fighter count, titles, `value` sound) and the portraits of up to four team members per side on the select and VS screens (`teamPortraits`); the default screenpack carries both. A team menu hiding all four modes is refused.
 
@@ -58,7 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/openkakutou/screenpack/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/openkakutou/screenpack/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/openkakutou/screenpack/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/openkakutou/screenpack/compare/v0.6.0...v0.6.1
