@@ -220,7 +220,18 @@ The screen file names match `game`'s built-in screen types (game#032) and its mo
 | `name` | `p1`, `p2`: `style` + layout | The hovered character's display name, from its `.def`. |
 | `palette` | `p1`, `p2`: `style` + layout | The chosen palette number, while choosing it. |
 | `title` | `style` + layout | The screen title ("Player 1", "Select your fighter"…), from the game. |
+| `teamMenu` | `p1`, `p2`: [menu](#menus) fields, plus `count`, `title`, `enemyTitle` and a `value` sound (see below) | Each side's team menu, shown before a team match: one entry per team mode, then the fighter count. |
+| `teamPortraits` | `p1`, `p2`: array of 1 to 4 layouts | The portraits of a side's team members: member `i`, leader first, is drawn at layout `i`; a member with no layout is not drawn. A side with more than one member uses it in place of `portrait`. `mirrorP2` of `portrait` applies to `p2`. |
 | `sounds` | the common four, plus `confirmP1`, `confirmP2`, `random` | This screen's sounds, including its extra ones. |
+
+The team menu's entries are `single`, `simul`, `turns` and `tag`, and their labels come from the game, as in any menu. `order` and `hidden` work as usual: a mode left in `hidden` is not offered, and `hidden` cannot hide all four. Its other fields:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `count` | layout + `icon`, `emptyIcon`: elements, `spacing` [x, y] | The fighter count: one `icon` per chosen member, then an `emptyIcon` up to the maximum. The first icon is at the pivot, each next one moved by `spacing`. |
+| `title` | `style` + layout | The title of the side's own menu, from the game. |
+| `enemyTitle` | `style` + layout | The title shown while player 1 picks the opponent's team, from the game. |
+| `sounds` | the common four, plus `value` | `value` plays when the fighter count changes. |
 
 ### `stageSelect.json` — stage select
 
@@ -244,6 +255,7 @@ The screen file names match `game`'s built-in screen types (game#032) and its mo
 | Part | Fields | The game fills it with |
 |---|---|---|
 | `portrait` | `p1`, `p2`: layout, `mirrorP2` | Both fighters' large portraits. |
+| `teamPortraits` | `p1`, `p2`: array of 1 to 4 layouts | The portraits of a side's team members, as on `characterSelect`. |
 | `name` | `p1`, `p2`: `style` + layout | Both names. |
 | `stage` | `style` + layout | The stage name. |
 | `durationMs` | integer ≥ 0 | How long the screen stays before the match; a confirm press skips it. Default `3000`. |
@@ -461,6 +473,7 @@ A screenpack is refused, with an error naming the file, the field as a JSON path
 - a path is absolute, leaves the screenpack folder, or names a missing file;
 - an asset is not in an allowed format;
 - a font id, text style id, sprite-sheet frame or animation id is not defined;
-- a file in `screens/` is not a known screen name.
+- a file in `screens/` is not a known screen name;
+- a `teamMenu` side's `hidden` hides all four team modes, so the menu would offer none.
 
 Unknown menu entry ids in `order` or `hidden` are **not** errors (see [Menus](#menus)). The game reports a refused screenpack and falls back to `default`.

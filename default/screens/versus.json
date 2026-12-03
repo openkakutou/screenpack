@@ -9,6 +9,10 @@
   "foreground": [ { "type": "text", "text": "VS", "style": "big", "anchor": "center" } ],
   "portrait": { "p1": { "anchor": "left", "offset": [8, 0], "size": [null, 60] },
                 "p2": { "anchor": "right", "offset": [-8, 0], "size": [null, 60] } },
+  "teamPortraits": {
+    "p1": [{ "anchor": "left", "offset": [8, -15], "size": [null, 28] }, { "anchor": "left", "offset": [31, -15], "size": [null, 28] }, { "anchor": "left", "offset": [8, 15], "size": [null, 28] }, { "anchor": "left", "offset": [31, 15], "size": [null, 28] }],
+    "p2": [{ "anchor": "right", "offset": [-8, -15], "size": [null, 28] }, { "anchor": "right", "offset": [-31, -15], "size": [null, 28] }, { "anchor": "right", "offset": [-8, 15], "size": [null, 28] }, { "anchor": "right", "offset": [-31, 15], "size": [null, 28] }]
+  },
   "name": { "p1": { "style": "name", "anchor": "bottomLeft", "offset": [8, -10] },
             "p2": { "style": "name", "anchor": "bottomRight", "offset": [-8, -10] } },
   "stage": { "style": "hint", "anchor": "bottom", "offset": [0, -4] },

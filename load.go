@@ -216,6 +216,10 @@ func (c checker) walkStruct(v reflect.Value, at string) {
 	case Element:
 		c.sheetEntry(at+"/animation", x.Sheet, x.Animation, "animation")
 		c.sheetEntry(at+"/frame", x.Sheet, x.Frame, "frame")
+	case TeamMenu:
+		if hidesEveryTeamMode(x.Hidden) {
+			c.add(c.file, at+"/hidden", "hides every team mode, so the menu offers none")
+		}
 	case ButtonIcons:
 		for _, button := range slices.Sorted(maps.Keys(x.Frames)) {
 			c.sheetEntry(at+"/frames/"+button, x.Sheet, x.Frames[button], "frame")
@@ -234,6 +238,11 @@ func (c checker) walkStruct(v reflect.Value, at string) {
 		}
 		c.walk(v.Field(i), at+"/"+name)
 	}
+}
+
+// hidesEveryTeamMode reports whether hidden leaves no team mode offered.
+func hidesEveryTeamMode(hidden []string) bool {
+	return !slices.ContainsFunc(teamModes, func(mode string) bool { return !slices.Contains(hidden, mode) })
 }
 
 func (c checker) reference(v reflect.Value, at string) {

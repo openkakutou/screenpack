@@ -209,6 +209,34 @@ type CharacterSelect struct {
 	Name     *Sides[TextPart] `json:"name"`
 	Palette  *Sides[TextPart] `json:"palette"`
 	Title    *TextPart        `json:"title"`
+	// TeamMenu is each side's team mode and fighter count menu.
+	TeamMenu *Sides[TeamMenu] `json:"teamMenu"`
+	// TeamPortraits places the portraits of a side's team members, leader
+	// first.
+	TeamPortraits *Sides[[]Layout] `json:"teamPortraits"`
+}
+
+// teamModes are the entries of a team menu, all supplied by the game.
+var teamModes = []string{"single", "simul", "turns", "tag"}
+
+// TeamMenu is one side's team menu: the mode entries as a Menu, the
+// fighter-count display and the titles.
+type TeamMenu struct {
+	Menu
+	Count *TeamCount `json:"count"`
+	// Title is the menu's title for the side's own team; EnemyTitle, for
+	// player 1 choosing the opponent's team.
+	Title      *TextPart `json:"title"`
+	EnemyTitle *TextPart `json:"enemyTitle"`
+}
+
+// TeamCount shows the chosen fighter count: Icon for each chosen member,
+// EmptyIcon for each one left up to the maximum.
+type TeamCount struct {
+	Layout
+	Icon      *Element    `json:"icon"`
+	EmptyIcon *Element    `json:"emptyIcon"`
+	Spacing   *[2]float64 `json:"spacing"`
 }
 
 // Grid is the character select's grid of cells.
@@ -257,10 +285,13 @@ type MatchSetup struct {
 // Versus is the VS screen.
 type Versus struct {
 	Screen
-	Portrait   *Portraits       `json:"portrait"`
-	Name       *Sides[TextPart] `json:"name"`
-	Stage      *TextPart        `json:"stage"`
-	DurationMs *int             `json:"durationMs"`
+	Portrait *Portraits `json:"portrait"`
+	// TeamPortraits places the portraits of a side's team members, leader
+	// first.
+	TeamPortraits *Sides[[]Layout] `json:"teamPortraits"`
+	Name          *Sides[TextPart] `json:"name"`
+	Stage         *TextPart        `json:"stage"`
+	DurationMs    *int             `json:"durationMs"`
 }
 
 // Options is the options screen.

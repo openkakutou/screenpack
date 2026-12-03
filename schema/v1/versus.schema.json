@@ -46,6 +46,9 @@
     "durationMs": {
       "type": "integer",
       "minimum": 0
+    },
+    "teamPortraits": {
+      "$ref": "common.schema.json#/$defs/teamPortraits"
     }
   },
   "unevaluatedProperties": false

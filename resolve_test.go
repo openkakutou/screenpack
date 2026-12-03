@@ -127,3 +127,33 @@ func TestResolve_BorrowsTheErrorScreenFromTheDefault(t *testing.T) {
 		t.Errorf("error source = %v", got)
 	}
 }
+
+func TestResolve_FillsTeamPartsLeftOutFromTheDefault(t *testing.T) {
+	fsys := valid()
+	fsys["screens/characterSelect.json"] = file(`{ "formatVersion": 1 }`)
+	fsys["screens/versus.json"] = file(`{ "formatVersion": 1 }`)
+	pack, err := Load(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	def := loadDefault(t)
+	r, err := Resolve(pack, def)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs, vs := r.Screens.CharacterSelect, r.Screens.Versus
+	if cs.TeamMenu == nil || cs.TeamMenu != def.Screens.CharacterSelect.TeamMenu {
+		t.Errorf("team menu = %+v, want the default's", cs.TeamMenu)
+	}
+	if cs.TeamPortraits == nil || cs.TeamPortraits != def.Screens.CharacterSelect.TeamPortraits {
+		t.Errorf("select team portraits = %+v, want the default's", cs.TeamPortraits)
+	}
+	if vs.TeamPortraits == nil || vs.TeamPortraits != def.Screens.Versus.TeamPortraits {
+		t.Errorf("versus team portraits = %+v, want the default's", vs.TeamPortraits)
+	}
+	for _, part := range [][2]string{{"characterSelect", "teamMenu"}, {"characterSelect", "teamPortraits"}, {"versus", "teamPortraits"}} {
+		if got := r.Source(part[0], part[1]); got != FromDefault {
+			t.Errorf("%s/%s source = %v, want default", part[0], part[1], got)
+		}
+	}
+}

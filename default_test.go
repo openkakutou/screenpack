@@ -93,3 +93,40 @@ func TestDefault_HasAnErrorScreenAndKeepsOptionValuesInsideTheCursor(t *testing.
 		t.Errorf("value offsets = %v, want %v", got, want)
 	}
 }
+
+func TestDefault_OffersEveryTeamModeAndLaysOutFourMembers(t *testing.T) {
+	sp, err := Load(os.DirFS(defaultDir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs, vs := sp.Screens.CharacterSelect, sp.Screens.Versus
+	for _, menu := range []*TeamMenu{cs.TeamMenu.P1, cs.TeamMenu.P2} {
+		if menu == nil || menu.Count == nil || menu.Title == nil || menu.EnemyTitle == nil {
+			t.Fatalf("team menu = %+v", menu)
+		}
+		if hidesEveryTeamMode(menu.Hidden) || len(menu.Hidden) != 0 {
+			t.Errorf("hidden = %v, want every mode offered", menu.Hidden)
+		}
+	}
+	for name, sides := range map[string]*Sides[[]Layout]{"select": cs.TeamPortraits, "versus": vs.TeamPortraits} {
+		if len(*sides.P1) != 4 || len(*sides.P2) != 4 {
+			t.Errorf("%s team portraits = %d and %d layouts, want 4 each", name, len(*sides.P1), len(*sides.P2))
+		}
+	}
+}
+
+// The format's mode ids are written in the spec and checked by the loader.
+func TestFormat_ListsTheTeamModeIDsTheLoaderKnows(t *testing.T) {
+	spec, err := os.ReadFile("docs/format.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range teamModes {
+		if !strings.Contains(string(spec), "`"+id+"`") {
+			t.Errorf("docs/format.md does not name the team mode `%s`", id)
+		}
+	}
+	if len(teamModes) != 4 {
+		t.Errorf("teamModes = %v, want single, simul, turns, tag", teamModes)
+	}
+}

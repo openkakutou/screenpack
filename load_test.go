@@ -260,3 +260,106 @@ func TestLoad_ReportsUnknownFlaggedStyle(t *testing.T) {
 		t.Errorf("problems = %v", got)
 	}
 }
+
+const teamSelect = `{ "formatVersion": 1,
+	"teamMenu": {
+		"p1": { "anchor": "left", "style": "default", "activeStyle": "active", "spacing": 5,
+		        "order": ["tag", "single", "ratio"], "hidden": ["turns", "ratio"],
+		        "sounds": { "value": "sounds/move.ogg" },
+		        "count": { "offset": [0, 20], "spacing": [3, 0],
+		                   "icon": { "type": "rect", "color": "#ffffff", "size": [2, 2] },
+		                   "emptyIcon": { "type": "rect", "color": "#444444", "size": [2, 2] } },
+		        "title": { "style": "active", "anchor": "top" },
+		        "enemyTitle": { "style": "default", "anchor": "top" } }
+	},
+	"teamPortraits": {
+		"p1": [ { "anchor": "left", "size": [null, 20] }, { "anchor": "left", "offset": [12, 0] } ],
+		"p2": [ { "anchor": "right" } ]
+	} }`
+
+func TestLoad_ReadsTeamMenuAndTeamPortraits(t *testing.T) {
+	fsys := valid()
+	fsys["screens/characterSelect.json"] = file(teamSelect)
+	sp, err := Load(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs := sp.Screens.CharacterSelect
+	menu := cs.TeamMenu.P1
+	if menu.Spacing != 5 || menu.ActiveStyle != "active" || menu.Anchor != "left" {
+		t.Errorf("menu fields = %+v", menu.Menu)
+	}
+	if strings.Join(menu.Order, ",") != "tag,single,ratio" || strings.Join(menu.Hidden, ",") != "turns,ratio" {
+		t.Errorf("order %v hidden %v", menu.Order, menu.Hidden)
+	}
+	if menu.Sounds["value"] != "sounds/move.ogg" {
+		t.Errorf("sounds = %v", menu.Sounds)
+	}
+	if menu.Count.Spacing[0] != 3 || menu.Count.Icon.Color != "#ffffff" || menu.Count.EmptyIcon.Color != "#444444" {
+		t.Errorf("count = %+v", menu.Count)
+	}
+	if menu.Title.Style != "active" || menu.EnemyTitle.Style != "default" {
+		t.Errorf("titles = %+v %+v", menu.Title, menu.EnemyTitle)
+	}
+	if cs.TeamMenu.P2 != nil {
+		t.Error("a side left out stays nil")
+	}
+	p1, p2 := *cs.TeamPortraits.P1, *cs.TeamPortraits.P2
+	if len(p1) != 2 || p1[1].Offset != [2]float64{12, 0} || *p1[0].Size[1] != 20 {
+		t.Errorf("p1 portraits = %+v", p1)
+	}
+	if len(p2) != 1 || p2[0].Anchor != "right" {
+		t.Errorf("p2 portraits = %+v", p2)
+	}
+}
+
+func TestLoad_RefusesATeamMenuHidingEveryMode(t *testing.T) {
+	fsys := valid()
+	fsys["screens/characterSelect.json"] = file(`{ "formatVersion": 1, "teamMenu": {
+		"p1": { "hidden": ["single", "simul", "turns", "tag"] },
+		"p2": { "hidden": ["single", "simul", "turns"] } } }`)
+	got := problems(t, fsys)
+	if got["screens/characterSelect.json /teamMenu/p1/hidden"] == "" {
+		t.Errorf("problems = %v", got)
+	}
+	if len(got) != 1 {
+		t.Errorf("a side that offers one mode is valid: %v", got)
+	}
+}
+
+func TestLoad_RefusesFiveTeamPortraitLayouts(t *testing.T) {
+	fsys := valid()
+	fsys["screens/versus.json"] = file(`{ "formatVersion": 1, "teamPortraits": {
+		"p1": [{}, {}, {}, {}, {}] } }`)
+	got := problems(t, fsys)
+	if _, ok := got["screens/versus.json /teamPortraits/p1"]; !ok {
+		t.Errorf("problems = %v", got)
+	}
+}
+
+func TestLoad_RefusesAnEmptyTeamPortraitSide(t *testing.T) {
+	fsys := valid()
+	fsys["screens/characterSelect.json"] = file(`{ "formatVersion": 1, "teamPortraits": { "p1": [] } }`)
+	got := problems(t, fsys)
+	if _, ok := got["screens/characterSelect.json /teamPortraits/p1"]; !ok {
+		t.Errorf("problems = %v", got)
+	}
+}
+
+func TestLoad_RefusesAnUnknownFieldInTeamMenu(t *testing.T) {
+	fsys := valid()
+	fsys["screens/characterSelect.json"] = file(`{ "formatVersion": 1, "teamMenu": { "p1": { "labels": {} } } }`)
+	got := problems(t, fsys)
+	if _, ok := got["screens/characterSelect.json /teamMenu/p1/labels"]; !ok {
+		t.Errorf("problems = %v", got)
+	}
+}
+
+func TestLoad_ReportsUnknownTextStyleInTeamMenu(t *testing.T) {
+	fsys := valid()
+	fsys["screens/characterSelect.json"] = file(`{ "formatVersion": 1, "teamMenu": { "p1": { "style": "nope" } } }`)
+	got := problems(t, fsys)
+	if got["screens/characterSelect.json /teamMenu/p1/style"] != `unknown text style "nope"` {
+		t.Errorf("problems = %v", got)
+	}
+}

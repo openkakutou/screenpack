@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A team menu per side on the character select (`teamMenu`: modes, fighter count, titles, `value` sound) and the portraits of up to four team members per side on the select and VS screens (`teamPortraits`); the default screenpack carries both. A team menu hiding all four modes is refused.
+
 ## [0.7.0] - 2026-11-20
 
 ### Added

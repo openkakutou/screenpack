@@ -114,6 +114,8 @@ func TestValidate_RejectsWithThePath(t *testing.T) {
 		{"flagged style that is not an id", "pause", `{"formatVersion": 1, "menu": {"flaggedStyle": 3}}`, "/menu/flaggedStyle"},
 		{"error message without a positive width", "error", `{"formatVersion": 1, "message": {"width": 0}}`, "/message/width"},
 		{"unknown part on the error screen", "error", `{"formatVersion": 1, "menu": {}}`, "/menu"},
+		{"five team portrait layouts", "versus", `{"formatVersion": 1, "teamPortraits": {"p1": [{}, {}, {}, {}, {}]}}`, "/teamPortraits/p1"},
+		{"team menu sound of a plain menu", "pause", `{"formatVersion": 1, "menu": {"sounds": {"value": "v.ogg"}}}`, "/menu/sounds"},
 		{"sound key of another screen", "pause", `{"formatVersion": 1, "sounds": {"tick": "t.ogg"}}`, "/sounds"},
 	}
 	for _, c := range cases {

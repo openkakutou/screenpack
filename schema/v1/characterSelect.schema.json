@@ -130,7 +130,86 @@
     },
     "title": {
       "$ref": "common.schema.json#/$defs/textPart"
+    },
+    "teamMenu": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "p1": {
+          "$ref": "#/$defs/teamMenu"
+        },
+        "p2": {
+          "$ref": "#/$defs/teamMenu"
+        }
+      }
+    },
+    "teamPortraits": {
+      "$ref": "common.schema.json#/$defs/teamPortraits"
     }
   },
-  "unevaluatedProperties": false
+  "unevaluatedProperties": false,
+  "$defs": {
+    "teamMenu": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/layout"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/menuFields"
+        }
+      ],
+      "properties": {
+        "sounds": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Menu sounds plus value, played when the fighter count changes.",
+          "properties": {
+            "move": {
+              "$ref": "common.schema.json#/$defs/soundPath"
+            },
+            "confirm": {
+              "$ref": "common.schema.json#/$defs/soundPath"
+            },
+            "cancel": {
+              "$ref": "common.schema.json#/$defs/soundPath"
+            },
+            "error": {
+              "$ref": "common.schema.json#/$defs/soundPath"
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/soundPath"
+            }
+          }
+        },
+        "count": {
+          "type": "object",
+          "unevaluatedProperties": false,
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/layout"
+            }
+          ],
+          "properties": {
+            "icon": {
+              "$ref": "common.schema.json#/$defs/element"
+            },
+            "emptyIcon": {
+              "$ref": "common.schema.json#/$defs/element"
+            },
+            "spacing": {
+              "$ref": "common.schema.json#/$defs/pair"
+            }
+          }
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/textPart"
+        },
+        "enemyTitle": {
+          "$ref": "common.schema.json#/$defs/textPart"
+        }
+      }
+    }
+  }
 }
