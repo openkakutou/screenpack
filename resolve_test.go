@@ -157,3 +157,21 @@ func TestResolve_FillsTeamPartsLeftOutFromTheDefault(t *testing.T) {
 		}
 	}
 }
+
+func TestResolve_FillsATitleDemoLeftOutFromTheDefault(t *testing.T) {
+	pack, err := Load(valid())
+	if err != nil {
+		t.Fatal(err)
+	}
+	def := loadDefault(t)
+	r, err := Resolve(pack, def)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := r.Screens.Title.Demo; got == nil || got != def.Screens.Title.Demo {
+		t.Errorf("demo = %+v, want the default's", got)
+	}
+	if got := r.Source("title", "demo"); got != FromDefault {
+		t.Errorf("title/demo source = %v, want default", got)
+	}
+}

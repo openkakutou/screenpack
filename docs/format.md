@@ -207,6 +207,7 @@ The screen file names match `game`'s built-in screen types (game#032) and its mo
 | `logo` | `image` element | — (the screenpack's art) |
 | `menu` | [menu](#menus) | The installed modes, then `options`, `exit` (native only). |
 | `pressStart` | `text` (style), `blinkMs` | "Press start" before the menu opens; `blinkMs` is the half-period: the text shows for `blinkMs`, then hides for `blinkMs`; 0 = steady. |
+| `demo` | `enabled`: boolean, `idleMs`: integer ≥ 0, `fightMs`: integer > 0, `lifebar`: boolean (all four required) | The title's demo (attract mode): when `enabled`, a demo fight starts after the title has sat idle for `idleMs` and lasts `fightMs`; `lifebar` shows the lifebar during it. The default sets `true`, `10000`, `25000`, `false` (Ikemen GO's). A pack without `demo` takes the default's. |
 | `version` | `style` | The game version. |
 
 ### `characterSelect.json` — character select

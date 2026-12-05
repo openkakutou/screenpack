@@ -186,10 +186,21 @@ type Screen struct {
 // Title is the title and main menu screen.
 type Title struct {
 	Screen
+	Demo       *Demo       `json:"demo"`
 	Logo       *Element    `json:"logo"`
 	Menu       *Menu       `json:"menu"`
 	PressStart *PressStart `json:"pressStart"`
 	Version    *TextPart   `json:"version"`
+}
+
+// Demo is the title's attract mode: whether a demo fight plays after the
+// title sits idle for IdleMs, how long it lasts and whether it shows the
+// lifebar. A demo part sets all four fields.
+type Demo struct {
+	Enabled bool `json:"enabled"`
+	IdleMs  int  `json:"idleMs"`
+	FightMs int  `json:"fightMs"`
+	Lifebar bool `json:"lifebar"`
 }
 
 // PressStart is the title's "press start" prompt.

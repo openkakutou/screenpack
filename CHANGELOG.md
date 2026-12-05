@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The title screen can set its demo (`demo`: on or off, idle time before it starts, fight length, lifebar shown or not); the default screenpack uses Ikemen GO's values (on, 10 s idle, 25 s fight, no lifebar), and a pack without `demo` takes them.
+
 ## [0.8.0] - 2026-12-04
 
 ### Added

@@ -13,6 +13,32 @@
     "sounds": {
       "$ref": "common.schema.json#/$defs/sounds"
     },
+    "demo": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": [
+        "enabled",
+        "idleMs",
+        "fightMs",
+        "lifebar"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "idleMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fightMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "lifebar": {
+          "type": "boolean"
+        }
+      }
+    },
     "logo": {
       "$ref": "common.schema.json#/$defs/element"
     },

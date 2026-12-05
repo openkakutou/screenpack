@@ -12,5 +12,6 @@
   "menu": { "anchor": "center", "pivot": "top", "offset": [0, 4], "spacing": 6.5, "visibleEntries": 6,
             "style": "entry", "activeStyle": "active", "disabledStyle": "disabled",
             "cursor": { "type": "rect", "size": [60, 6], "color": "#ff5c3833", "radius": 1 } },
+  "demo": { "enabled": true, "idleMs": 10000, "fightMs": 25000, "lifebar": false },
   "version": { "style": "small", "anchor": "bottomRight", "offset": [-2, -2] }
 }

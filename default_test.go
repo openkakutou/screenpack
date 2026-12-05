@@ -130,3 +130,14 @@ func TestFormat_ListsTheTeamModeIDsTheLoaderKnows(t *testing.T) {
 		t.Errorf("teamModes = %v, want single, simul, turns, tag", teamModes)
 	}
 }
+
+func TestDefault_SetsIkemenGODemoSettings(t *testing.T) {
+	sp, err := Load(os.DirFS(defaultDir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Demo{Enabled: true, IdleMs: 10000, FightMs: 25000, Lifebar: false}
+	if got := sp.Screens.Title.Demo; got == nil || *got != want {
+		t.Errorf("demo = %+v, want %+v", got, want)
+	}
+}

@@ -363,3 +363,41 @@ func TestLoad_ReportsUnknownTextStyleInTeamMenu(t *testing.T) {
 		t.Errorf("problems = %v", got)
 	}
 }
+
+func TestLoad_ReadsTheTitleDemo(t *testing.T) {
+	fsys := valid()
+	fsys["screens/title.json"] = file(`{ "formatVersion": 1,
+		"demo": { "enabled": false, "idleMs": 0, "fightMs": 5000, "lifebar": true } }`)
+	sp, err := Load(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := &Demo{Enabled: false, IdleMs: 0, FightMs: 5000, Lifebar: true}
+	if got := sp.Screens.Title.Demo; got == nil || *got != *want {
+		t.Errorf("demo = %+v, want %+v", got, want)
+	}
+}
+
+func TestLoad_RefusesInvalidTitleDemoValues(t *testing.T) {
+	for name, demo := range map[string]string{
+		"idleMs":  `{ "enabled": true, "idleMs": -1, "fightMs": 1000, "lifebar": false }`,
+		"fightMs": `{ "enabled": true, "idleMs": 0, "fightMs": 0, "lifebar": false }`,
+		"labels":  `{ "enabled": true, "idleMs": 0, "fightMs": 1000, "lifebar": false, "labels": 1 }`,
+	} {
+		fsys := valid()
+		fsys["screens/title.json"] = file(`{ "formatVersion": 1, "demo": ` + demo + ` }`)
+		got := problems(t, fsys)
+		if _, ok := got["screens/title.json /demo/"+name]; !ok {
+			t.Errorf("%s: problems = %v", name, got)
+		}
+	}
+}
+
+func TestLoad_RefusesATitleDemoMissingAField(t *testing.T) {
+	fsys := valid()
+	fsys["screens/title.json"] = file(`{ "formatVersion": 1, "demo": { "enabled": true } }`)
+	got := problems(t, fsys)
+	if _, ok := got["screens/title.json /demo"]; !ok {
+		t.Errorf("problems = %v", got)
+	}
+}
