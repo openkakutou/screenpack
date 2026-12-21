@@ -1,5 +1,5 @@
 ---
-status: todo
+status: done
 depends_on: [003, 004]
 ---
 # WASM entrypoint with a release smoke gate
