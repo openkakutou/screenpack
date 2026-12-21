@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-21
+
 ### Added
 - Web pages can load and resolve a screenpack without a Go toolchain: each release ships a WebAssembly module that takes the pack's files and returns the screenpack, its warnings or the full list of problems, and, once resolved, every screen with what was taken from the default screenpack. A screen that asks for no music stays told apart from one that sets none. A release is published only if the module passes its smoke test.
 
@@ -68,7 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/openkakutou/screenpack/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/openkakutou/screenpack/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/openkakutou/screenpack/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/openkakutou/screenpack/compare/v0.6.2...v0.7.0
