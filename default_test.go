@@ -1,6 +1,7 @@
 package screenpack
 
 import (
+	"encoding/json"
 	"io/fs"
 	"os"
 	"reflect"
@@ -139,5 +140,28 @@ func TestDefault_SetsIkemenGODemoSettings(t *testing.T) {
 	want := Demo{Enabled: true, IdleMs: 10000, FightMs: 25000, Lifebar: false}
 	if got := sp.Screens.Title.Demo; got == nil || *got != want {
 		t.Errorf("demo = %+v, want %+v", got, want)
+	}
+}
+
+func TestScreenpack_JSONKeepsSilentScreensApartFromMusiclessOnes(t *testing.T) {
+	sp, err := Load(DefaultFS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(sp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded struct {
+		Screens map[string]map[string]any `json:"screens"`
+	}
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if decoded.Screens["pause"]["silent"] != true {
+		t.Errorf("pause silent = %v, want true", decoded.Screens["pause"]["silent"])
+	}
+	if _, has := decoded.Screens["title"]["silent"]; has {
+		t.Error("title has music left out, not silent: the key must be absent")
 	}
 }

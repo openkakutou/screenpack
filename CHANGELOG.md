@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Web pages can load and resolve a screenpack without a Go toolchain: each release ships a WebAssembly module that takes the pack's files and returns the screenpack, its warnings or the full list of problems, and, once resolved, every screen with what was taken from the default screenpack. A screen that asks for no music stays told apart from one that sets none. A release is published only if the module passes its smoke test.
+
 ## [0.9.0] - 2026-12-05
 
 ### Added

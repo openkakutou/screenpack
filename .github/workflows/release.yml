@@ -45,14 +45,12 @@ jobs:
         with:
           node-version: '22'
 
-      # The WASM entrypoint and its smoke test arrive with backlog item 006;
-      # until cmd/wasm exists, a release ships no asset and these steps are skipped.
       # Gate publishing on a real smoke test of the exact just-built
       # screenpack.wasm bytes, not just a successful native build/test/vet — a
       # broken WASM artifact (e.g. a panic-recovery regression at the JS
       # boundary, or a wasm_exec.js/Go-version mismatch) must never reach
       # a published release. See
-      # .vibe/decisions/003-wasm-entrypoint-api-shape-and-release-smoke-gate.md.
+      # .vibe/decisions/004-wasm-entrypoint-api-shape.md.
       - name: Smoke test the WASM build
         if: hashFiles('cmd/wasm/main.go') != ''
         run: node cmd/wasm/smoke.mjs screenpack.wasm

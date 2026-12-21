@@ -3,6 +3,8 @@ package screenpack
 import (
 	"os"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/openkakutou/screenpack/schema"
@@ -173,5 +175,48 @@ func TestResolve_FillsATitleDemoLeftOutFromTheDefault(t *testing.T) {
 	}
 	if got := r.Source("title", "demo"); got != FromDefault {
 		t.Errorf("title/demo source = %v, want default", got)
+	}
+}
+
+func TestResolved_FromDefault_ListsBorrowedScreensAndParts(t *testing.T) {
+	pack, err := Load(valid())
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Resolve(pack, loadDefault(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// valid() has a title (logo and menu) and a pause (title); the default's
+	// title also has demo, pressStart and version, its pause a dim and a menu.
+	want := []string{
+		"characterSelect", "continue", "error", "matchSetup", "moveList", "options",
+		"pause/dim", "pause/menu", "results", "stageSelect",
+		"title/demo", "title/pressStart", "title/version", "versus", "victory",
+	}
+	if got := r.FromDefault(); !slices.Equal(got, want) {
+		t.Errorf("FromDefault() = %v, want %v", got, want)
+	}
+}
+
+func TestResolved_FromDefault_IsEmptyWhenThePackHasEverything(t *testing.T) {
+	def := loadDefault(t)
+	r, err := Resolve(def, def)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := r.FromDefault()
+	if got == nil || len(got) != 0 {
+		t.Errorf("FromDefault() = %#v, want an empty, non-nil list", got)
+	}
+}
+
+func TestScreens_JSONTagsMatchScreenNames(t *testing.T) {
+	fields := reflect.TypeFor[Screens]()
+	for i := range fields.NumField() {
+		f := fields.Field(i)
+		if tag, _, _ := strings.Cut(f.Tag.Get("json"), ","); tag != screenName(f.Name) {
+			t.Errorf("field %s has json tag %q, want %q", f.Name, tag, screenName(f.Name))
+		}
 	}
 }

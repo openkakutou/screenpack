@@ -5,6 +5,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"sort"
 	"strings"
 	"testing"
 
@@ -84,5 +85,47 @@ func TestRootFile_DecodesEverySchemaField(t *testing.T) {
 		if f != "$schema" && f != "formatVersion" && !slices.Contains(got, f) {
 			t.Errorf("schema field %q is not decoded", f)
 		}
+	}
+}
+
+func TestScreenpack_JSONUsesTheTagNamesAndOmitsWarnings(t *testing.T) {
+	fsys := valid()
+	fsys["screens/credits.json"] = file(`{}`)
+	sp, err := Load(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sp.Warnings) == 0 {
+		t.Fatal("the fixture must carry a warning")
+	}
+	data, err := json.Marshal(sp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["name"] != "Neon" || got["author"] != "Jane Doe" {
+		t.Errorf("name, author = %v, %v", got["name"], got["author"])
+	}
+	for _, key := range []string{"fonts", "textStyles", "sounds", "screens", "sheets"} {
+		if _, ok := got[key]; !ok {
+			t.Errorf("no %q key in %s", key, data)
+		}
+	}
+	wantKeys := []string{"author", "fonts", "music", "name", "screens", "sheets", "sounds", "textStyles", "version", "warningColor"}
+	var gotKeys []string
+	for key := range got {
+		gotKeys = append(gotKeys, key)
+	}
+	sort.Strings(gotKeys)
+	if !slices.Equal(gotKeys, wantKeys) {
+		t.Errorf("top-level keys = %v, want %v (warnings have their own result field)", gotKeys, wantKeys)
+	}
+	screens, _ := got["screens"].(map[string]any)
+	title, _ := screens["title"].(map[string]any)
+	if _, ok := title["logo"]; !ok {
+		t.Errorf("screens.title has no logo: %v", screens)
 	}
 }

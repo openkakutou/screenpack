@@ -1,6 +1,7 @@
 package screenpack
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -399,5 +400,16 @@ func TestLoad_RefusesATitleDemoMissingAField(t *testing.T) {
 	got := problems(t, fsys)
 	if _, ok := got["screens/title.json /demo"]; !ok {
 		t.Errorf("problems = %v", got)
+	}
+}
+
+func TestProblem_JSONNamesItsFields(t *testing.T) {
+	data, err := json.Marshal(Problem{File: "screens/title.json", Path: "/menu", Reason: "bad"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `{"file":"screens/title.json","path":"/menu","reason":"bad"}`
+	if string(data) != want {
+		t.Errorf("got %s, want %s", data, want)
 	}
 }

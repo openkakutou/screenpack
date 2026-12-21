@@ -15,24 +15,24 @@ type FontID string
 
 // Screenpack is a loaded screenpack.
 type Screenpack struct {
-	Name       string
-	Author     string
-	Version    string
-	Fonts      map[FontID]Path
-	TextStyles map[StyleID]TextStyle
-	Sounds     Sounds
-	Music      *Music
+	Name       string                `json:"name"`
+	Author     string                `json:"author"`
+	Version    string                `json:"version"`
+	Fonts      map[FontID]Path       `json:"fonts"`
+	TextStyles map[StyleID]TextStyle `json:"textStyles"`
+	Sounds     Sounds                `json:"sounds"`
+	Music      *Music                `json:"music"`
 	// WarningColor tints what the game flags as a problem; empty means the
 	// format's default, #dc3c3c.
-	WarningColor string
+	WarningColor string `json:"warningColor"`
 	// Screens holds the screens the pack has; a nil one falls back to the
 	// default screenpack's.
-	Screens Screens
+	Screens Screens `json:"screens"`
 	// Sheets are the sprite sheets the screens use, by path.
-	Sheets map[Path]*SpriteSheet
+	Sheets map[Path]*SpriteSheet `json:"sheets"`
 	// Warnings are problems that do not stop loading, such as an unknown
 	// file in screens/.
-	Warnings Problems
+	Warnings Problems `json:"-"`
 }
 
 type rootFile struct {
@@ -177,7 +177,7 @@ type Screen struct {
 	Background []Element             `json:"background"`
 	Foreground []Element             `json:"foreground"`
 	Music      *Music                `json:"music"`
-	Silent     bool                  `json:"-"`
+	Silent     bool                  `json:"silent,omitempty"`
 	Sounds     Sounds                `json:"sounds"`
 	TextStyles map[StyleID]TextStyle `json:"textStyles"`
 	Transition *Transition           `json:"transition"`
@@ -412,18 +412,18 @@ type ErrorMessage struct {
 
 // Screens are a screenpack's screens; nil means the pack does not have it.
 type Screens struct {
-	Title           *Title
-	CharacterSelect *CharacterSelect
-	StageSelect     *StageSelect
-	MatchSetup      *MatchSetup
-	Versus          *Versus
-	Options         *Options
-	Pause           *Pause
-	MoveList        *MoveList
-	Results         *Results
-	Continue        *Continue
-	Victory         *Victory
-	Error           *Error
+	Title           *Title           `json:"title,omitempty"`
+	CharacterSelect *CharacterSelect `json:"characterSelect,omitempty"`
+	StageSelect     *StageSelect     `json:"stageSelect,omitempty"`
+	MatchSetup      *MatchSetup      `json:"matchSetup,omitempty"`
+	Versus          *Versus          `json:"versus,omitempty"`
+	Options         *Options         `json:"options,omitempty"`
+	Pause           *Pause           `json:"pause,omitempty"`
+	MoveList        *MoveList        `json:"moveList,omitempty"`
+	Results         *Results         `json:"results,omitempty"`
+	Continue        *Continue        `json:"continue,omitempty"`
+	Victory         *Victory         `json:"victory,omitempty"`
+	Error           *Error           `json:"error,omitempty"`
 }
 
 // slot returns a new screen value for a screen name and stores it in s, or

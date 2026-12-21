@@ -24,9 +24,9 @@ const screensDir = "screens"
 // Problem is one thing wrong in a screenpack: the file, the JSON Pointer of
 // the faulty value ("" for the whole file) and the reason.
 type Problem struct {
-	File   string
-	Path   string
-	Reason string
+	File   string `json:"file"`
+	Path   string `json:"path"`
+	Reason string `json:"reason"`
 }
 
 // Problems lists every problem found; as an error, one per line.

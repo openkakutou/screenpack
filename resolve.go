@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -89,6 +90,18 @@ func (r *Resolved) Source(screen, part string) Source {
 		return FromDefault
 	}
 	return FromPack
+}
+
+// FromDefault lists what comes from the default screenpack, sorted: a screen
+// name for a whole screen, "screen/part" for a part of a pack screen, as
+// Source takes them.
+func (r *Resolved) FromDefault() []string {
+	names := make([]string, 0, len(r.borrowed))
+	for name := range r.borrowed {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	return names
 }
 
 // screenName turns a Screens field name into its screen name: MoveList is
