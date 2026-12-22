@@ -19,7 +19,7 @@ MUGEN/Ikemen GO screenpacks (`system.def`, `select.def`) are **out of** the org'
 
 ## Release propagation <!-- keep -->
 
-Consumers pin an exact tag (WASM download or `go.mod`), propagated by this repo's own release step, as in `sff`/`character` (roadmap decisions `016`, `025`). After `/vibe:release`, bump every consumer listed in `roadmap/repos.md`, run its tests, commit and push; stop and flag on red.
+Consumers pin an exact tag (WASM download or `go.mod`), propagated by this repo's own release step, as in `sff`/`character` (roadmap decisions `016`, `025`). After `/vibe:release`, run `python3 roadmap/dashboard/versions.py .` (from the workspace root, `kakutou/`): it prints one line per pin left behind, nothing when all are up to date (frozen repos, roadmap decision `047`, are not printed). Bump every line that names `screenpack`, run its tests, commit and push; stop and flag on red; run the command again, it must print no `screenpack` line.
 
 ## Development workflow (Vibe Coding)
 
