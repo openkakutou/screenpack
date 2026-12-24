@@ -7,6 +7,7 @@
 - [`modules/resolve.md`](modules/resolve.md) — `Resolve`: fills missing screens and parts from the default screenpack
 - [`modules/default.md`](modules/default.md) — `DefaultFS`: the default screenpack embedded in the binary
 - [`modules/schema.md`](modules/schema.md) — embedded JSON Schemas and JSONC validation by document kind
+- [`modules/view.md`](modules/view.md) — draws a screen as the game does: a draw list with each part marked
 - [`modules/wasm.md`](modules/wasm.md) — WASM entrypoint for JS hosts and its Node.js smoke test
 - [`modules/default-assets.md`](modules/default-assets.md) — Python generator of the default screenpack's images and sounds
 

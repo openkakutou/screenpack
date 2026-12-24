@@ -33,6 +33,16 @@
 //	                writes a screenpack that has no files yet: { files, changed,
 //	                problems, error }, the schemas checked (the assets are not)
 //
+//	defaultFiles()  the default screenpack's files, every file of it, assets
+//	                included: { files, error }, files as in save
+//	draw(files, screenpackJSON, screen, width, height, elapsedMs)
+//	                draws a screen of the model over the files' assets, as the
+//	                game draws it, with sample content: { drawing, error }.
+//	                drawing is JSON {width, height, ops, glyphs, parts}: the
+//	                list to paint (view.Op, view.Glyph) and the parts with
+//	                their id and box in pixels. Screens the model leaves out
+//	                are drawn from the default screenpack.
+//
 // It adds no behavior: all of it lives in the root package, tested apart
 // from this file. smoke.mjs checks this file by loading the built module
 // the way a JS consumer does.
@@ -42,20 +52,24 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"syscall/js"
 	"testing/fstest"
 
 	"github.com/openkakutou/screenpack"
+	"github.com/openkakutou/screenpack/view"
 )
 
 const globalName = "OpenKakutouScreenpack"
 
 func main() {
 	js.Global().Set(globalName, js.ValueOf(map[string]any{
-		"load":    export("load", 1, []string{"screenpack", "warnings", "problems"}, withFiles(load)),
-		"resolve": export("resolve", 1, []string{"screens", "fromDefault", "default", "warnings", "problems"}, withFiles(resolve)),
-		"save":    export("save", 2, []string{"files", "changed", "removed", "problems"}, save),
-		"create":  export("create", 1, []string{"files", "changed", "problems"}, create),
+		"load":         export("load", 1, []string{"screenpack", "warnings", "problems"}, withFiles(load)),
+		"resolve":      export("resolve", 1, []string{"screens", "fromDefault", "default", "warnings", "problems"}, withFiles(resolve)),
+		"save":         export("save", 2, []string{"files", "changed", "removed", "problems"}, save),
+		"create":       export("create", 1, []string{"files", "changed", "problems"}, create),
+		"defaultFiles": export("defaultFiles", 0, []string{"files"}, defaultFiles),
+		"draw":         export("draw", 6, []string{"drawing"}, draw),
 	}))
 
 	// Registered js.Func callbacks do not keep the Go runtime alive.
@@ -289,4 +303,61 @@ func create(args []js.Value) (map[string]any, error) {
 		return nil, err
 	}
 	return outputOf(out, false)
+}
+
+func defaultFiles(_ []js.Value) (map[string]any, error) {
+	files := js.Global().Get("Object").New()
+	err := fs.WalkDir(screenpack.DefaultFS(), ".", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		data, err := fs.ReadFile(screenpack.DefaultFS(), name)
+		if err != nil {
+			return err
+		}
+		bytes := js.Global().Get("Uint8Array").New(len(data))
+		js.CopyBytesToJS(bytes, data)
+		files.Set(name, bytes)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"files": files}, nil
+}
+
+func draw(args []js.Value) (map[string]any, error) {
+	files, err := filesArg(args[0])
+	if err != nil {
+		return nil, err
+	}
+	own, err := modelArg(args[1])
+	if err != nil {
+		return nil, err
+	}
+	if args[2].Type() != js.TypeString {
+		return nil, errors.New("screen: expected a string")
+	}
+	for i := 3; i < 6; i++ {
+		if args[i].Type() != js.TypeNumber {
+			return nil, fmt.Errorf("argument %d: expected a number", i+1)
+		}
+	}
+	def, err := screenpack.Load(screenpack.DefaultFS())
+	if err != nil {
+		return nil, fmt.Errorf("loading the default screenpack: %w", err)
+	}
+	pack, err := view.NewPack(own, def, files, screenpack.DefaultFS())
+	if err != nil {
+		return nil, err
+	}
+	drawing, err := pack.Draw(args[2].String(), args[3].Int(), args[4].Int(), args[5].Int())
+	if err != nil {
+		return nil, err
+	}
+	out, err := field(drawing)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"drawing": out}, nil
 }

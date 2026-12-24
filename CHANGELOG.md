@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
+### Added
+- A `view` package draws a screen of a screenpack as the game lays it out (units, anchors, pivots, offsets, sizes, menus, grids, text, transitions) into a flat list of rects, image regions and text runs, with sample content in place of a match's state; each part is marked with its id and box, so a tool can outline and move it. The WebAssembly module has `draw(files, screenpackJSON, screen, width, height, elapsedMs)` and `defaultFiles()` for the coming screenpack-editor.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added
@@ -78,7 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/openkakutou/screenpack/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/openkakutou/screenpack/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/openkakutou/screenpack/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/openkakutou/screenpack/compare/v0.8.0...v0.9.0
