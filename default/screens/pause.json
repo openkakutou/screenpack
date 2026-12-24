@@ -2,9 +2,14 @@
   "$schema": "https://raw.githubusercontent.com/openkakutou/screenpack/main/schema/v1/pause.schema.json",
   "formatVersion": 1,
   "music": null,
+  "background": [
+    { "type": "rect", "anchor": "center", "offset": [0, 0], "size": [72, 62], "color": "#2c2c36", "radius": 1.4 },
+    { "type": "rect", "anchor": "center", "offset": [0, 0], "size": [71.2, 61.2], "color": "#141419f5", "radius": 1.1 },
+    { "type": "image", "image": "images/accent.png", "anchor": "center", "pivot": "topLeft", "offset": [-33, -32.3], "size": [18, 2.6] }
+  ],
   "transition": { "in": { "kind": "fade", "ms": 120 }, "out": { "kind": "fade", "ms": 120 } },
-  "dim": { "color": "#0e0f16b3" },
-  "title": { "style": "heading", "anchor": "center", "offset": [0, -22] },
-  "menu": { "anchor": "center", "pivot": "top", "offset": [0, -12], "spacing": 6.5,
-            "style": "entry", "activeStyle": "active", "disabledStyle": "disabled", "cursor": { "type": "rect", "size": [60, 6], "color": "#ff5c3833", "radius": 1 } }
+  "dim": { "color": "#08080cb3" },
+  "title": { "style": "heading", "anchor": "center", "offset": [0, -23] },
+  "menu": { "anchor": "center", "pivot": "top", "offset": [0, -13], "spacing": 6.5,
+            "style": "entry", "activeStyle": "active", "disabledStyle": "disabled", "cursor": { "type": "image", "image": "images/cursor-60.png", "size": [60, 6] } }
 }

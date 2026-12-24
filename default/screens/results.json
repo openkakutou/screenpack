@@ -3,12 +3,16 @@
   "formatVersion": 1,
   "background": [
     { "type": "image", "image": "images/background.png", "anchor": "topLeft", "size": [400, 100] },
-    { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.6 }
+    { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.7 },
+    { "type": "rect", "anchor": "right", "offset": [-4, 0], "size": [66, 72], "color": "#2c2c36", "radius": 1.4 },
+    { "type": "rect", "anchor": "right", "offset": [-4.4, 0], "size": [65.2, 71.2], "color": "#141419f5", "radius": 1.1 },
+    { "type": "image", "image": "images/accent.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6] },
+    { "type": "image", "image": "images/stripes.png", "anchor": "left", "pivot": "left", "size": [48, 100], "tile": "both", "opacity": 0.05 }
   ],
   "transition": { "in": { "kind": "fade", "ms": 250 }, "out": { "kind": "fade", "ms": 150 } },
-  "winner": { "portrait": { "anchor": "left", "offset": [10, 0], "size": [null, 60] },
-              "name": { "style": "name", "anchor": "left", "offset": [10, 34] } },
-  "message": { "style": "heading", "anchor": "top", "offset": [20, 14] },
-  "score": { "style": "hint", "anchor": "top", "offset": [20, 24] },
-  "menu": { "anchor": "center", "offset": [20, 14], "spacing": 6.5, "style": "entry", "activeStyle": "active", "cursor": { "type": "rect", "size": [60, 6], "color": "#ff5c3833", "radius": 1 } }
+  "winner": { "portrait": { "anchor": "left", "offset": [6, -4], "size": [null, 58] },
+              "name": { "style": "name", "anchor": "left", "offset": [6, 36] } },
+  "message": { "style": "heading", "anchor": "topRight", "pivot": "top", "offset": [-37, 19] },
+  "score": { "style": "hint", "anchor": "topRight", "pivot": "top", "offset": [-37, 29] },
+  "menu": { "anchor": "right", "pivot": "center", "offset": [-37, 10], "spacing": 6.5, "style": "entry", "activeStyle": "active", "cursor": { "type": "image", "image": "images/cursor-60.png", "size": [60, 6] } }
 }

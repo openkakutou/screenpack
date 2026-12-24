@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-24
+
+### Changed
+- The default screenpack has a look of its own: one idea carried through its twelve screens, player 1 red and coming from the left, player 2 blue and coming from the right, on slanted shapes (every slanted edge leans the same way), over a near-black ground with a faint grid and an orange accent.
+  - The character select has a red panel and name plate on the left, a blue one on the right, a grid cursor per side (red, blue, both) and the team menus inside each side's panel. The versus screen is two slanted halves that slide in (250 ms) and meet on a seam, each name at its half's corner and a "VS" emblem on top. The title has a red and a blue band and a slanted logo.
+  - The other screens stay quiet: a bordered panel under a slanted three-bar accent, and a slanted menu cursor (orange) behind the active entry. The pause menu, the options, the match setup, the results, the continue and the error screens, and the move list use it; the victory and results keep their banded strip with a faint diagonal texture (`images/stripes.png`).
+  - Every text has a contrast of at least 4.5:1 with what is behind it, the disabled entries included. A name of 25 characters fits its plate at 4:3 and 16:9; the results and the continue screens' panel hangs from the right edge so a portrait cannot cover it at 4:3.
+  - The images are drawn by `tools/default-assets/look.sh` (ImageMagick only; the arrows and the button icons too), named in `default/ASSETS.md`. `generate.py` now makes the sounds only, and no longer needs Pillow. The grid cursors of the two players are sprite sheets that pulse (`images/cursor.json`, `images/cursor-p2.json`).
+
 ## [0.14.0] - 2026-12-24
 
 ### Changed
@@ -96,7 +105,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/openkakutou/screenpack/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/openkakutou/screenpack/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/openkakutou/screenpack/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/openkakutou/screenpack/compare/v0.11.0...v0.12.0

@@ -2,19 +2,26 @@
   "$schema": "https://raw.githubusercontent.com/openkakutou/screenpack/main/schema/v1/versus.schema.json",
   "formatVersion": 1,
   "background": [
-    { "type": "image", "image": "images/background.png", "anchor": "topLeft", "size": [400, 100] },
-    { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.6 }
+    { "type": "rect", "anchor": "topLeft", "size": [400, 100], "color": "#09090c" },
+    { "type": "image", "image": "images/half-p1.png", "anchor": "center", "pivot": "right", "offset": [11, 0], "size": [100, 100],
+      "transition": { "in": { "kind": "slide", "from": "left", "ms": 250 } } },
+    { "type": "image", "image": "images/half-p2.png", "anchor": "center", "pivot": "left", "offset": [-11, 0], "size": [100, 100],
+      "transition": { "in": { "kind": "slide", "from": "right", "ms": 250 } } },
+    { "type": "image", "image": "images/seam.png", "anchor": "center", "size": [23, 100] },
+    { "type": "image", "image": "images/stage-plate.png", "anchor": "bottomLeft", "offset": [0, -3], "size": [58, 6.4] }
   ],
-  "transition": { "in": { "kind": "fade", "ms": 200 }, "out": { "kind": "fade", "ms": 300 } },
-  "foreground": [ { "type": "text", "text": "VS", "style": "big", "anchor": "center" } ],
-  "portrait": { "p1": { "anchor": "left", "offset": [8, 0], "size": [null, 60] },
-                "p2": { "anchor": "right", "offset": [-8, 0], "size": [null, 60] } },
+  "foreground": [
+    { "type": "image", "image": "images/vs.png", "anchor": "center", "offset": [0, -4], "size": [22, null] }
+  ],
+  "transition": { "in": { "kind": "fade", "ms": 120 }, "out": { "kind": "fade", "ms": 200 } },
+  "portrait": { "p1": { "anchor": "topLeft", "offset": [6, 16], "size": [null, 60] },
+                "p2": { "anchor": "topRight", "offset": [-6, 16], "size": [null, 60] } },
   "teamPortraits": {
-    "p1": [{ "anchor": "left", "offset": [8, -15], "size": [null, 28] }, { "anchor": "left", "offset": [31, -15], "size": [null, 28] }, { "anchor": "left", "offset": [8, 15], "size": [null, 28] }, { "anchor": "left", "offset": [31, 15], "size": [null, 28] }],
-    "p2": [{ "anchor": "right", "offset": [-8, -15], "size": [null, 28] }, { "anchor": "right", "offset": [-31, -15], "size": [null, 28] }, { "anchor": "right", "offset": [-8, 15], "size": [null, 28] }, { "anchor": "right", "offset": [-31, 15], "size": [null, 28] }]
+    "p1": [{ "anchor": "topLeft", "offset": [6, 14], "size": [null, 31] }, { "anchor": "topLeft", "offset": [30, 14], "size": [null, 31] }, { "anchor": "topLeft", "offset": [6, 46], "size": [null, 31] }, { "anchor": "topLeft", "offset": [30, 46], "size": [null, 31] }],
+    "p2": [{ "anchor": "topRight", "offset": [-6, 14], "size": [null, 31] }, { "anchor": "topRight", "offset": [-30, 14], "size": [null, 31] }, { "anchor": "topRight", "offset": [-6, 46], "size": [null, 31] }, { "anchor": "topRight", "offset": [-30, 46], "size": [null, 31] }]
   },
-  "name": { "p1": { "style": "name", "anchor": "bottomLeft", "offset": [8, -10] },
-            "p2": { "style": "name", "anchor": "bottomRight", "offset": [-8, -10] } },
-  "stage": { "style": "hint", "anchor": "bottom", "offset": [0, -4] },
+  "name": { "p1": { "style": "name", "anchor": "topLeft", "offset": [6, 5.6] },
+            "p2": { "style": "name", "anchor": "bottomRight", "offset": [-6, -5.6] } },
+  "stage": { "style": "hint", "anchor": "bottomLeft", "offset": [4, -4.4] },
   "durationMs": 3000
 }

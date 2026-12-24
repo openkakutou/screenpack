@@ -4,12 +4,16 @@
   "music": null,
   "background": [
     { "type": "image", "image": "images/background.png", "anchor": "topLeft", "size": [400, 100] },
-    { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.6 }
+    { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.7 },
+    { "type": "rect", "anchor": "right", "offset": [-4, 0], "size": [66, 72], "color": "#2c2c36", "radius": 1.4 },
+    { "type": "rect", "anchor": "right", "offset": [-4.4, 0], "size": [65.2, 71.2], "color": "#141419f5", "radius": 1.1 },
+    { "type": "image", "image": "images/accent.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6] }
   ],
-  "portrait": { "anchor": "left", "offset": [10, 0], "size": [null, 55] },
-  "message": { "style": "heading", "anchor": "top", "offset": [20, 14] },
-  "countdown": { "style": "big", "anchor": "center", "offset": [20, -4] },
-  "menu": { "anchor": "center", "offset": [20, 18], "direction": "horizontal", "spacing": 20,
+  "transition": { "in": { "kind": "fade", "ms": 250 }, "out": { "kind": "fade", "ms": 150 } },
+  "portrait": { "anchor": "left", "offset": [6, -4], "size": [null, 55] },
+  "message": { "style": "heading", "anchor": "topRight", "pivot": "top", "offset": [-37, 19] },
+  "countdown": { "style": "big", "anchor": "right", "pivot": "center", "offset": [-37, -6] },
+  "menu": { "anchor": "right", "pivot": "center", "offset": [-37, 18], "direction": "horizontal", "spacing": 20,
             "style": "entry", "activeStyle": "active" },
   "sounds": { "tick": "sounds/tick.ogg", "gameOver": "sounds/gameover.ogg" }
 }

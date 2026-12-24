@@ -3,11 +3,15 @@
   "formatVersion": 1,
   "background": [
     { "type": "image", "image": "images/background.png", "anchor": "topLeft", "size": [400, 100] },
-    { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.6 }
+    { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.7 },
+    { "type": "rect", "anchor": "center", "offset": [0, -8], "size": [400, 66], "color": "#0b0b10cc" },
+    { "type": "image", "image": "images/stripes.png", "anchor": "center", "offset": [0, -8], "size": [400, 66], "tile": "both", "opacity": 0.05 },
+    { "type": "rect", "anchor": "center", "offset": [0, -41], "size": [400, 0.4], "color": "#f59e0b" },
+    { "type": "rect", "anchor": "center", "offset": [0, 25], "size": [400, 0.4], "color": "#f59e0b" }
   ],
-  "transition": { "in": { "kind": "fade", "ms": 600 }, "out": { "kind": "fade", "ms": 600 } },
+  "transition": { "in": { "kind": "fade", "ms": 400 }, "out": { "kind": "fade", "ms": 400 } },
   "portrait": { "anchor": "center", "offset": [0, -8], "size": [null, 60] },
   "name": { "style": "name", "anchor": "bottom", "pivot": "bottom", "offset": [0, -18] },
-  "message": { "style": "hint", "anchor": "bottom", "offset": [0, -8] },
+  "message": { "style": "hint", "anchor": "bottom", "offset": [0, -9] },
   "durationMs": 8000
 }

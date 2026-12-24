@@ -2,14 +2,19 @@
   "$schema": "https://raw.githubusercontent.com/openkakutou/screenpack/main/schema/v1/moveList.schema.json",
   "formatVersion": 1,
   "music": null,
-  "background": [ { "type": "rect", "anchor": "topLeft", "size": [400, 100], "color": "#0e0f16e6" } ],
+  "background": [
+    { "type": "rect", "anchor": "topLeft", "size": [400, 100], "color": "#08080ce6" },
+    { "type": "rect", "anchor": "center", "offset": [0, 6.5], "size": [126, 83], "color": "#2c2c36", "radius": 2.4 },
+    { "type": "rect", "anchor": "center", "offset": [0, 6.5], "size": [125, 82], "color": "#141419f5", "radius": 2 },
+    { "type": "image", "image": "images/accent.png", "anchor": "center", "pivot": "topLeft", "offset": [-60, -36], "size": [18, 2.6] }
+  ],
   "title": { "style": "heading", "anchor": "top", "offset": [0, 4] },
-  "list": { "style": "default", "anchor": "top", "pivot": "top", "offset": [0, 16],
-            "visibleLines": 14, "lineSpacing": 5.5 },
+  "list": { "style": "default", "anchor": "top", "pivot": "top", "offset": [0, 19],
+            "visibleLines": 14, "lineSpacing": 5.5, "size": [114, null] },
   "buttons": { "sheet": "images/buttons.json", "frames": {
     "up": "up", "down": "down", "forward": "forward", "back": "back",
     "a": "a", "b": "b", "c": "c", "x": "x", "y": "y", "z": "z", "start": "start" } },
-  "scrollbar": { "track": { "type": "rect", "anchor": "right", "offset": [-4, 4], "size": [0.6, 76], "color": "#2a2938" },
-                 "thumb": { "type": "rect", "anchor": "right", "offset": [-4, 4], "size": [0.6, 12], "color": "#ff5c38" } },
+  "scrollbar": { "track": { "type": "rect", "anchor": "center", "offset": [58, 4], "size": [0.6, 76], "color": "#2c2c36" },
+                 "thumb": { "type": "rect", "anchor": "center", "offset": [58, 4], "size": [0.6, 12], "color": "#f59e0b" } },
   "sounds": { "move": "sounds/move.ogg" }
 }

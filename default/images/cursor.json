@@ -1,31 +1,5 @@
 {
   "image": "cursor.png",
-  "frames": {
-    "on": [
-      0,
-      0,
-      32,
-      32
-    ],
-    "off": [
-      32,
-      0,
-      32,
-      32
-    ]
-  },
-  "animations": {
-    "pulse": {
-      "frames": [
-        {
-          "frame": "on",
-          "ms": 500
-        },
-        {
-          "frame": "off",
-          "ms": 500
-        }
-      ]
-    }
-  }
+  "frames": { "on": [0, 0, 72, 72], "off": [72, 0, 72, 72] },
+  "animations": { "pulse": { "frames": [{ "frame": "on", "ms": 450 }, { "frame": "off", "ms": 450 }] } }
 }
