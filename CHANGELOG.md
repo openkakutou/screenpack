@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-24
+
+### Added
+- `view.Pack` opens its assets (`Open`), names a font's file (`FontFile`), finds the sound of a menu cue on a screen (`Sound`, `TeamMenuSound`) and the music of a screen (`Music`, `MenuMusic`): what a game needs to play and draw a screenpack, so it carries no copy of the layout.
+- `view.DrawList.Marking`: the parts' marks are made only when a host asks for them (`DrawWith`, the editor's picture, does); a game's frame, which does not, allocates nothing for them.
+
+### Removed
+- The options screen's `tabs` part (model, default, format): no game draws it, because the game's options are a list of pages and a screen for each, and tabs would change how they are navigated, which a screenpack cannot do. A screenpack that still has one (every one started from the default of 0.16.0 does) loads as before: the part is read and ignored, with a notice ("the tabs part is no longer used", with its line), kept as it is when the screenpack is saved, and not offered by an editor.
+
 ## [0.16.0] - 2026-12-24
 
 ### Added
@@ -116,7 +125,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/openkakutou/screenpack/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/openkakutou/screenpack/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/openkakutou/screenpack/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/openkakutou/screenpack/compare/v0.13.0...v0.14.0

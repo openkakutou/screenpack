@@ -3,6 +3,7 @@ package screenpack
 import (
 	"encoding/json"
 	"errors"
+	"os"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -440,5 +441,33 @@ func TestLoad_RefusesABadElementSideAndAnIncompleteFit(t *testing.T) {
 	}
 	if _, ok := got["screenpack.json /textStyles/default/fit"]; !ok {
 		t.Errorf("no problem on the fit: %v", got)
+	}
+}
+
+// v0.16.0's default options.json, which every screenpack started from it still carries, has a `tabs` part that
+// nothing ever drew: it loads, with a notice, and is ignored.
+func TestLoad_ReadsAndIgnoresAnOptionsTabsPart(t *testing.T) {
+	old, err := os.ReadFile("testdata/options-v0.16.0.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fsys := memoryPack(t, DefaultFS(), func(name string, data []byte) []byte {
+		if name == "screens/options.json" {
+			return old
+		}
+		return data
+	})
+	sp, err := Load(fsys)
+	if err != nil {
+		t.Fatalf("a screenpack with a tabs part is refused: %v", err)
+	}
+	var notice *Problem
+	for i, w := range sp.Warnings {
+		if w.File == "screens/options.json" && w.Path == "/tabs" {
+			notice = &sp.Warnings[i]
+		}
+	}
+	if notice == nil || !strings.Contains(notice.Reason, "no longer used") || notice.Line != 13 {
+		t.Errorf("warnings = %+v, want a notice on /tabs, line 13, saying it is no longer used", sp.Warnings)
 	}
 }

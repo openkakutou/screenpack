@@ -90,6 +90,10 @@ type DrawList struct {
 	// the next mark: Part is "screen/part", with "/background/2" or
 	// "/foreground/0" for the elements of those lists.
 	Marks []Mark
+	// Marking turns the marks on: a host that wants the parts' boxes (an
+	// editor) sets it; the game's frames leave it off, and a frame then
+	// allocates nothing for them.
+	Marking bool
 }
 
 // Mark starts the ops of a part of a screen.

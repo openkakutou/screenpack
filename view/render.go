@@ -88,7 +88,7 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 	}
 	l := NewLayout(p)
 	v := View{W: w, H: h}
-	dst := &DrawList{}
+	dst := &DrawList{Marking: true}
 	roster, cells := sampleRoster()
 	var ports PortraitSizes = samplePortraits{}
 	side := Side(opts.Side)

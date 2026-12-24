@@ -169,9 +169,34 @@ func (l *loader) loadScreens(screens *Screens) Problems {
 		}
 		screen := v.(screenFile).base()
 		screen.Silent = l.musicOff(file)
+		if name == "options" {
+			if line, ok := l.keyLine(file, "tabs"); ok {
+				warnings = append(warnings, Problem{File: file, Path: "/tabs", Reason: "the tabs part is no longer used, ignored", Line: line})
+			}
+		}
 		l.check(file, v, screen.TextStyles)
 	}
 	return warnings
+}
+
+// keyLine is the line of a top-level key of a file, and whether the file has it.
+func (l *loader) keyLine(file, key string) (int, bool) {
+	data, err := fs.ReadFile(l.fsys, file)
+	if err != nil {
+		return 0, false
+	}
+	std, err := hujson.Standardize(data)
+	if err != nil {
+		return 0, false
+	}
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(std, &fields) != nil {
+		return 0, false
+	}
+	if _, ok := fields[key]; !ok {
+		return 0, false
+	}
+	return lineOf(data, "/"+key), true
 }
 
 // musicOff reports whether a screen file says "music": null, which decoding

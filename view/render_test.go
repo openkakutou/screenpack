@@ -267,3 +267,28 @@ func TestLayout_Text_FitsTheStyleWidthByShrinkingThenCutting(t *testing.T) {
 		t.Errorf("a very long name: %d px %q %.0f wide, want the floor size 36, an ellipsis, within %.0f", op.Px, text, w, 45*unit)
 	}
 }
+
+// A draw list that does not ask for marks gets none, and a warm frame allocates nothing for them: the game draws
+// every frame with it.
+func TestLayout_Frame_MarksNothingUnlessAsked(t *testing.T) {
+	pack := defaultPack(t, nil)
+	l := NewLayout(pack)
+	var dst DrawList
+	entries := []string{"Arcade", "Versus", "Options"}
+	frame := func() {
+		dst.Reset()
+		l.Title(&dst, View{W: 1280, H: 720}, TitleState{Phase: PhaseMenu, Entries: entries, ElapsedMs: 5000})
+	}
+	frame()
+	if len(dst.Marks) != 0 {
+		t.Errorf("%d marks without asking", len(dst.Marks))
+	}
+	if got := testing.AllocsPerRun(20, frame); got != 0 {
+		t.Errorf("a warm title frame allocates %v times, want 0", got)
+	}
+	dst.Marking = true
+	frame()
+	if len(dst.Marks) == 0 {
+		t.Error("no marks when asked")
+	}
+}

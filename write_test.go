@@ -914,3 +914,37 @@ func TestNew_NamesTheFileAndLineOfWhatIsMissing(t *testing.T) {
 		t.Errorf("problem %+v, want the root file and a line", problems[0])
 	}
 }
+
+// A `tabs` part of an options.json is kept as it is by a save, whether the file changed or not.
+func TestDocument_Save_KeepsAnOptionsTabsPart(t *testing.T) {
+	old, err := os.ReadFile("testdata/options-v0.16.0.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fsys := memoryPack(t, DefaultFS(), func(name string, data []byte) []byte {
+		if name == "screens/options.json" {
+			return old
+		}
+		return data
+	})
+	doc, err := LoadDocument(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := doc.Save()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(out.Changed) != 0 {
+		t.Errorf("an unedited save changed %v", out.Changed)
+	}
+	doc.Screenpack.Screens.Options.Menu.Spacing = 7
+	out, err = doc.Save()
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved := string(out.Files["screens/options.json"])
+	if !strings.Contains(saved, `"tabs": { "anchor": "top", "offset": [0, 14]`) || !strings.Contains(saved, `"spacing": 7`) {
+		t.Errorf("an edit of the menu lost the tabs part or the spacing:\n%s", saved)
+	}
+}

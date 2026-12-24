@@ -267,8 +267,7 @@ The team menu's entries are `single`, `simul`, `turns` and `tag`, and their labe
 
 | Part | Fields | The game fills it with |
 |---|---|---|
-| `tabs` | [menu](#menus) (usually `horizontal`) | The option pages: `gameplay`, `audio`, `video`, `controls`, `appearance`. Optional for a game: one that shows options as pages (a list, then one page per item) uses `menu` for both and does not draw `tabs`. |
-| `menu` | [menu](#menus), plus `valueStyle`, `valueOffset` [x, y], `valueOffsets` [[x, y], …] | The current page's settings and their values. An entry with several values (key and button on the controls page) takes one `valueOffsets` pair per value column; without it, `valueOffset` places the last value and the others are spread evenly between the label and it. |
+| `menu` | [menu](#menus), plus `valueStyle`, `valueOffset` [x, y], `valueOffsets` [[x, y], …] | The list of option pages (`gameplay`, `audio`, `video`, `controls`, `appearance`), then the current page's settings and their values: the game shows options as a list and one screen per page, so the same part styles both. A `tabs` part, which older default screenpacks carried and no game drew, is still read: it is ignored, with a notice. An entry with several values (key and button on the controls page) takes one `valueOffsets` pair per value column; without it, `valueOffset` places the last value and the others are spread evenly between the label and it. |
 | `controls` | `slotStyle`, `waitingStyle` + layout | On the `controls` page: each action and its bound key or button; `waitingStyle` while waiting for a press. |
 | `hint` | `style` + layout | A one-line help for the selected setting. |
 | `title` | `style` + layout | The screen title. |

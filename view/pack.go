@@ -187,6 +187,25 @@ func screenBase(s *screenpack.Screens, screen string) *screenpack.Screen {
 	return nil
 }
 
+// screenMenu is the menu part of the named screen, nil when it has none.
+func screenMenu(s *screenpack.Screens, screen string) *screenpack.Menu {
+	switch screen {
+	case "title":
+		return s.Title.Menu
+	case "options":
+		return s.Options.Menu
+	case "pause":
+		return s.Pause.Menu
+	case "matchSetup":
+		return s.MatchSetup.Menu
+	case "results":
+		return s.Results.Menu
+	case "continue":
+		return s.Continue.Menu
+	}
+	return nil
+}
+
 // screenStyles are a screen's own text styles.
 func screenStyles(s *screenpack.Screens, screen string) map[screenpack.StyleID]screenpack.TextStyle {
 	if base := screenBase(s, screen); base != nil {
@@ -214,4 +233,105 @@ func (p *Pack) warning(sc scope) string {
 		return color
 	}
 	return defaultWarningColor
+}
+
+// Open opens an asset's file, for the renderer to decode.
+func (p *Pack) Open(a Asset) (fs.File, error) { return p.fsys[a.Source].Open(a.Path) }
+
+// FontFile is the path, within its pack, of the file of font f.
+func (p *Pack) FontFile(f FontRef) (string, bool) {
+	file, ok := p.screenpack(f.Source).Fonts[f.ID]
+	return string(file), ok
+}
+
+// Sound is the file of a menu sound (move, confirm, cancel or error) heard on
+// a screen: the screen's menu overrides the screen, which overrides the root
+// file of its pack, which the default pack's backs up. screen "" is no
+// screen, so the root files only. ok is false when no file names the sound.
+func (p *Pack) Sound(screen, name string) (a Asset, ok bool) {
+	src := screenpack.FromPack
+	if screen != "" {
+		if a, ok := p.screenSound(screen, name); ok {
+			return a, true
+		}
+		src = p.scope(screen, "").src
+	}
+	if file, found := p.screenpack(src).Sounds[name]; found {
+		return Asset{src, string(file)}, true
+	}
+	if file, found := p.resolved.Default.Sounds[name]; found {
+		return Asset{screenpack.FromDefault, string(file)}, true
+	}
+	return Asset{}, false
+}
+
+// screenSound looks a sound up in a screen's menu, then in the screen itself.
+func (p *Pack) screenSound(screen, name string) (Asset, bool) {
+	menu := p.scope(screen, "menu").src
+	if m := screenMenu(&p.screenpack(menu).Screens, screen); m != nil {
+		if file, found := m.Sounds[name]; found {
+			return Asset{menu, string(file)}, true
+		}
+	}
+	src := p.scope(screen, "").src
+	if base := screenBase(&p.screenpack(src).Screens, screen); base != nil {
+		if file, found := base.Sounds[name]; found {
+			return Asset{src, string(file)}, true
+		}
+	}
+	return Asset{}, false
+}
+
+// TeamMenuSound is the file of a sound the given side's team menu (0 for
+// player 1, 1 for player 2) names, and only that side's part, as Ikemen GO
+// reads select_info.p<side>.teammenu.*.snd.
+func (p *Pack) TeamMenuSound(side int, name string) (Asset, bool) {
+	src := p.scope("characterSelect", "teamMenu").src
+	menus := p.screenpack(src).Screens.CharacterSelect
+	if menus == nil || menus.TeamMenu == nil || side < 0 || side > 1 {
+		return Asset{}, false
+	}
+	part := [2]*screenpack.TeamMenu{menus.TeamMenu.P1, menus.TeamMenu.P2}[side]
+	if part == nil {
+		return Asset{}, false
+	}
+	if file, found := part.Sounds[name]; found {
+		return Asset{src, string(file)}, true
+	}
+	return Asset{}, false
+}
+
+// MenuMusic is the music of a screen: Volume (0 to 1) multiplies the player's
+// music volume, and the track loops from LoopStartMs.
+type MenuMusic struct {
+	Asset       Asset
+	Volume      float32
+	LoopStartMs int
+}
+
+// Music is the music the named screen plays: its own, else the pack's root
+// music, and none when the screen says `"music": null` or nothing names one.
+// Two screens that name the same file have equal Asset, which a player takes
+// as "keep playing".
+func (p *Pack) Music(screen string) (m MenuMusic, ok bool) {
+	sc := p.scope(screen, "")
+	sp := p.screenpack(sc.src)
+	var music *screenpack.Music
+	if base := screenBase(&sp.Screens, screen); base != nil {
+		if base.Silent {
+			return MenuMusic{}, false
+		}
+		music = base.Music
+	}
+	if music == nil {
+		music = sp.Music
+	}
+	if music == nil {
+		return MenuMusic{}, false
+	}
+	m = MenuMusic{Asset: Asset{sc.src, string(music.File)}, Volume: 1, LoopStartMs: music.LoopStartMs}
+	if music.Volume != nil {
+		m.Volume = float32(*music.Volume)
+	}
+	return m, true
 }

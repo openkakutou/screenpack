@@ -177,11 +177,16 @@ func fadeIn(dst *DrawList, from int, base *screenpack.Screen, elapsedMs int) {
 // the part named name of the screen (a name may be "background", or
 // "name/p1" when one scope serves two parts).
 func (l *Layout) tagged(dst *DrawList, screen, part, name string) scope {
-	dst.Marks = append(dst.Marks, Mark{Part: screen + "/" + name, At: len(dst.Ops)})
+	if dst.Marking {
+		dst.Marks = append(dst.Marks, Mark{Part: screen + "/" + name, At: len(dst.Ops)})
+	}
 	return l.pack.scope(screen, part)
 }
 
 // mark starts the ops of a part that no scope names.
 func (l *Layout) mark(dst *DrawList, id string) {
+	if !dst.Marking {
+		return
+	}
 	dst.Marks = append(dst.Marks, Mark{Part: id, At: len(dst.Ops)})
 }

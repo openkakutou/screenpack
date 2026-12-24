@@ -102,7 +102,7 @@ func (l *Layout) CharacterSelect(dst *DrawList, view View, s SelectState) {
 				part = c.Name.P2
 			}
 			if part != nil {
-				l.text(dst, view, l.tagged(dst, "characterSelect", "name", "name/"+sideKey(side)), &part.Layout, part.Style, s.Roster[s.Cells[shown.Cursor]].Display, screen, 1, "")
+				l.text(dst, view, l.tagged(dst, "characterSelect", "name", nameMarks[side]), &part.Layout, part.Style, s.Roster[s.Cells[shown.Cursor]].Display, screen, 1, "")
 			}
 		}
 	}
@@ -190,7 +190,9 @@ func (l *Layout) sidePortrait(dst *DrawList, view View, screenName string, portr
 	if portrait == nil {
 		return
 	}
-	l.mark(dst, screenName+"/portrait/"+sideKey(side))
+	if dst.Marking {
+		l.mark(dst, screenName+"/portrait/"+sideKey(side))
+	}
 	lay, mirror := portrait.P1, false
 	if side == 1 {
 		lay, mirror = portrait.P2, portrait.MirrorP2 == nil || *portrait.MirrorP2
@@ -364,6 +366,9 @@ func (l *Layout) StageSelect(dst *DrawList, view View, s StageSelectState) {
 	l.elements(dst, view, l.tagged(dst, "stageSelect", "", "foreground"), st.Foreground, screen, s.ElapsedMs)
 	fadeIn(dst, from, &st.Screen, s.ElapsedMs)
 }
+
+// nameMarks are the marks of a side's name on the character select.
+var nameMarks = [2]string{"name/p1", "name/p2"}
 
 // sideKey is the name of a side's part in the screenpack files.
 func sideKey(side int) string {

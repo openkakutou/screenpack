@@ -68,7 +68,9 @@ func TestScreens_HaveATypeForEverySchemaScreen(t *testing.T) {
 		want := schemaFields(t, name)
 		got := jsonFields(reflect.TypeOf(v).Elem())
 		for _, f := range want {
-			if f != "$schema" && f != "formatVersion" && !slices.Contains(got, f) {
+			// options.tabs is accepted and ignored (no longer used): the schema names it, the model has no field for it
+			ignored := name == "options" && f == "tabs"
+			if f != "$schema" && f != "formatVersion" && !ignored && !slices.Contains(got, f) {
 				t.Errorf("%s: schema field %q is not decoded", name, f)
 			}
 		}

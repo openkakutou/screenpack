@@ -13,9 +13,6 @@
     "sounds": {
       "$ref": "common.schema.json#/$defs/sounds"
     },
-    "tabs": {
-      "$ref": "common.schema.json#/$defs/menu"
-    },
     "menu": {
       "$ref": "common.schema.json#/$defs/valuedMenu"
     },
@@ -44,6 +41,10 @@
           "$ref": "common.schema.json#/$defs/id"
         }
       }
+    },
+    "tabs": {
+      "description": "No longer used: the game shows its options as a list of pages and a screen for each. Read, ignored and kept as it is.",
+      "type": "object"
     }
   },
   "unevaluatedProperties": false

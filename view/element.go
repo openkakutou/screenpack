@@ -9,9 +9,14 @@ import (
 
 // elements draws a list of elements in order, later on top.
 func (l *Layout) elements(dst *DrawList, view View, sc scope, list []screenpack.Element, parent rect, elapsedMs int) {
-	listMark := dst.Marks[len(dst.Marks)-1].Part
+	listMark := ""
+	if dst.Marking {
+		listMark = dst.Marks[len(dst.Marks)-1].Part
+	}
 	for i := range list {
-		l.mark(dst, listMark+"/"+strconv.Itoa(i))
+		if dst.Marking {
+			l.mark(dst, listMark+"/"+strconv.Itoa(i))
+		}
 		l.element(dst, view, sc, &list[i], parent, elapsedMs)
 	}
 }

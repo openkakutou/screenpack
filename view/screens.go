@@ -26,8 +26,8 @@ type OptionsState struct {
 
 // Options adds an options screen to dst: background, title, the rows as the
 // menu part (values in columns, bindings with the controls part's slot
-// styles), the hint and notices, foreground. The format's tabs are not drawn:
-// the game's options are a list of pages, each a screen of its own.
+// styles), the hint and notices, foreground. The game's options are a list of
+// pages, each a screen of its own, so the one menu part styles both.
 func (l *Layout) Options(dst *DrawList, view View, s OptionsState) {
 	o := l.pack.resolved.Screens.Options
 	screen, from := view.rect(), len(dst.Ops)

@@ -319,7 +319,6 @@ type Versus struct {
 // Options is the options screen.
 type Options struct {
 	Screen
-	Tabs     *Menu         `json:"tabs"`
 	Menu     *Menu         `json:"menu"`
 	Controls *ControlSlots `json:"controls"`
 	Hint     *TextPart     `json:"hint"`
