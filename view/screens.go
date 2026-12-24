@@ -167,6 +167,8 @@ func (l *Layout) Versus(dst *DrawList, view View, s VersusState) {
 // ResultsState is what the game shows on the results screen.
 type ResultsState struct {
 	Message, Score, Winner string
+	// Side is the side that won, Player1 or Player2; NoSide when the game does not say.
+	Side Side
 	// WinnerChar is the winner's roster index, whose large portrait
 	// Portraits sizes.
 	WinnerChar int
@@ -181,6 +183,8 @@ type ResultsState struct {
 func (l *Layout) Results(dst *DrawList, view View, s ResultsState) {
 	r := l.pack.resolved.Screens.Results
 	screen, from := view.rect(), len(dst.Ops)
+	l.side = s.Side.name()
+	defer func() { l.side = "" }()
 	l.elements(dst, view, l.tagged(dst, "results", "", "background"), r.Background, screen, s.ElapsedMs)
 	if r.Winner != nil {
 		l.mark(dst, "results/winner/portrait")
@@ -205,6 +209,8 @@ func (l *Layout) Results(dst *DrawList, view View, s ResultsState) {
 // ContinueState is what the game shows on the continue screen.
 type ContinueState struct {
 	Message, Countdown string
+	// Side is the side that continues, Player1 or Player2; NoSide when the game does not say.
+	Side Side
 	// Char is the roster index of the player's character, whose large
 	// portrait Portraits sizes.
 	Char      int
@@ -219,6 +225,8 @@ type ContinueState struct {
 func (l *Layout) Continue(dst *DrawList, view View, s ContinueState) {
 	c := l.pack.resolved.Screens.Continue
 	screen, from := view.rect(), len(dst.Ops)
+	l.side = s.Side.name()
+	defer func() { l.side = "" }()
 	l.elements(dst, view, l.tagged(dst, "continue", "", "background"), c.Background, screen, s.ElapsedMs)
 	l.mark(dst, "continue/portrait")
 	l.portrait(dst, view, c.Portrait, s.Portraits, s.Char, false, screen)
@@ -238,6 +246,8 @@ func (l *Layout) Continue(dst *DrawList, view View, s ContinueState) {
 // VictoryState is what the game shows on the victory screen.
 type VictoryState struct {
 	Name, Message string
+	// Side is the side that won the ladder, Player1 or Player2; NoSide when the game does not say.
+	Side Side
 	// Char is the roster index of the winning character, whose large
 	// portrait Portraits sizes.
 	Char      int
@@ -250,6 +260,8 @@ type VictoryState struct {
 func (l *Layout) Victory(dst *DrawList, view View, s VictoryState) {
 	v := l.pack.resolved.Screens.Victory
 	screen, from := view.rect(), len(dst.Ops)
+	l.side = s.Side.name()
+	defer func() { l.side = "" }()
 	l.elements(dst, view, l.tagged(dst, "victory", "", "background"), v.Background, screen, s.ElapsedMs)
 	l.mark(dst, "victory/portrait")
 	l.portrait(dst, view, v.Portrait, s.Portraits, s.Char, false, screen)

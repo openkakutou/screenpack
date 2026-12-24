@@ -191,6 +191,24 @@
         },
         "uppercase": {
           "type": "boolean"
+        },
+        "fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "minSize"
+          ],
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minSize": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
         }
       }
     },
@@ -414,6 +432,12 @@
         },
         "transition": {
           "$ref": "#/$defs/transition"
+        },
+        "side": {
+          "enum": [
+            "p1",
+            "p2"
+          ]
         }
       }
     },

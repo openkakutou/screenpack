@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-24
+
+### Added
+- An element takes an optional `side` (`p1` or `p2`): it is drawn only when that side won the match (results, victory) or is the one continuing (continue), so a screen can wear the winner's colour. The game says the side in `ResultsState.Side`, `ContinueState.Side` and `VictoryState.Side` (`view.Player1`, `view.Player2`); an element with a side is not drawn when the game says none, nor on any other screen. `view.Options.Side` (`"side": 1|2` in the WASM's options) shows a side in the editor's picture. A screenpack that uses no `side` is drawn as before.
+- A text style takes an optional `fit` (`width` and `minSize`, in units): a one-line text wider than `width` is drawn smaller down to `minSize`, then cut and ended with an ellipsis. A style without it is drawn as before.
+
+### Changed
+- The default screenpack wears the winner's colour on the results, continue and victory screens (a red or blue band, accent and name plate), and its `name` style fits its plates by `fit` (size 4.6, down to 3.4, within 56 units), so a name longer than the plates is made to fit.
+- The grid cursors are bigger (12 units around a 9 unit cell), with a "1P" or "2P" tab that does not pulse, so a side is told by a mark and a place as well as by its colour; two sides on one cell show both tabs (`images/cursor-both.png`).
+- The versus halves are 130 units wide, so they reach both edges of a 21:9 screen; they meet with no gap on one seam, which appears once they have met (the halves slide in 200 ms).
+
 ## [0.15.0] - 2026-12-24
 
 ### Changed
@@ -105,7 +116,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/openkakutou/screenpack/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/openkakutou/screenpack/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/openkakutou/screenpack/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/openkakutou/screenpack/compare/v0.12.0...v0.13.0

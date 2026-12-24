@@ -23,6 +23,9 @@ func (l *Layout) element(dst *DrawList, view View, sc scope, e *screenpack.Eleme
 	if e.Visible != nil && !*e.Visible {
 		return
 	}
+	if e.Side != "" && e.Side != l.side {
+		return
+	}
 	alpha := float32(1)
 	if e.Opacity != nil {
 		alpha = float32(*e.Opacity)

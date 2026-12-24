@@ -413,3 +413,32 @@ func TestProblem_JSONNamesItsFields(t *testing.T) {
 		t.Errorf("got %s, want %s", data, want)
 	}
 }
+
+func TestLoad_ReadsAnElementSideAndATextStyleFit(t *testing.T) {
+	fsys := valid()
+	fsys["screens/results.json"] = file(`{ "formatVersion": 1, "background": [ { "type": "rect", "color": "#ff0000", "side": "p2" } ] }`)
+	fsys["screenpack.json"] = file(strings.Replace(string(fsys["screenpack.json"].Data), `"default": {`, `"default": { "fit": { "width": 40, "minSize": 2 },`, 1))
+	sp, err := Load(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := sp.Screens.Results.Background[0].Side; got != "p2" {
+		t.Errorf("side = %q, want p2", got)
+	}
+	if got := sp.TextStyles["default"].Fit; got == nil || got.Width != 40 || got.MinSize != 2 {
+		t.Errorf("fit = %+v, want 40 and 2", got)
+	}
+}
+
+func TestLoad_RefusesABadElementSideAndAnIncompleteFit(t *testing.T) {
+	fsys := valid()
+	fsys["screens/results.json"] = file(`{ "formatVersion": 1, "background": [ { "type": "rect", "color": "#ff0000", "side": "p3" } ] }`)
+	fsys["screenpack.json"] = file(strings.Replace(string(fsys["screenpack.json"].Data), `"default": {`, `"default": { "fit": { "width": 40 },`, 1))
+	got := problems(t, fsys)
+	if _, ok := got["screens/results.json /background/0/side"]; !ok {
+		t.Errorf("no problem on the side: %v", got)
+	}
+	if _, ok := got["screenpack.json /textStyles/default/fit"]; !ok {
+		t.Errorf("no problem on the fit: %v", got)
+	}
+}

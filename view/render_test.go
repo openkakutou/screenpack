@@ -182,3 +182,88 @@ func TestSampleNames_AreNeutral(t *testing.T) {
 		}
 	}
 }
+
+// An element with a side is drawn only for the side the game says won (results, victory) or continues
+// (continue); an element with no side is always drawn.
+func TestPack_Draw_DrawsAnElementOfASideOnlyForThatSide(t *testing.T) {
+	red, blue, plain := "#ff0000", "#0000ff", "#00ff00"
+	pack := defaultPack(t, func(sp *screenpack.Screenpack) {
+		sp.Screens.Results.Background = append(sp.Screens.Results.Background,
+			screenpack.Element{Type: "rect", Color: red, Side: "p1"},
+			screenpack.Element{Type: "rect", Color: blue, Side: "p2"},
+			screenpack.Element{Type: "rect", Color: plain})
+		sp.Screens.Title.Background = append(sp.Screens.Title.Background, screenpack.Element{Type: "rect", Color: red, Side: "p1"})
+	})
+	has := func(d *Drawing, color string) bool {
+		want := parseColor(color, 1)
+		return slices.ContainsFunc(d.Ops, func(op Op) bool { return op.Kind == OpRect && op.Color == want })
+	}
+	cases := []struct {
+		side              int
+		wantRed, wantBlue bool
+	}{{0, true, false}, {1, true, false}, {2, false, true}}
+	for _, c := range cases {
+		d, err := pack.DrawWith("results", 800, 450, 5000, Options{Side: c.side})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if has(d, red) != c.wantRed || has(d, blue) != c.wantBlue || !has(d, plain) {
+			t.Errorf("side %d: red %v blue %v plain %v", c.side, has(d, red), has(d, blue), has(d, plain))
+		}
+	}
+	title, err := pack.Draw("title", 800, 450, 5000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if has(title, red) {
+		t.Error("an element of a side is drawn on a screen that has no winner")
+	}
+}
+
+// width is the pixel width of the first text run of d that holds text.
+func runText(d *DrawList, op Op) string {
+	var s []rune
+	for _, g := range d.Glyphs[op.First : op.First+op.N] {
+		s = append(s, g.R)
+	}
+	return string(s)
+}
+
+// A text style with fit shrinks a text that is too wide down to its floor size, then cuts it with an
+// ellipsis; a text that fits is drawn at the style's size.
+func TestLayout_Text_FitsTheStyleWidthByShrinkingThenCutting(t *testing.T) {
+	pack := defaultPack(t, func(sp *screenpack.Screenpack) {
+		st := sp.TextStyles["name"]
+		st.Size = 8
+		st.Fit = &screenpack.Fit{Width: 45, MinSize: 5}
+		sp.TextStyles["name"] = st
+	})
+	v := View{W: 1280, H: 720}
+	unit := float32(7.2)
+	draw := func(name string) (Op, string, float32) {
+		l := NewLayout(pack)
+		var dst DrawList
+		l.Versus(&dst, v, VersusState{P1: name, ElapsedMs: 5000})
+		for _, op := range dst.Ops {
+			if op.Kind == OpText && op.Color.R > 0.9 && op.Color.G > 0.9 && op.Color.B > 0.9 {
+				last := dst.Glyphs[op.First+op.N-1]
+				adv, _ := pack.Face(op.Font, op.Px).GlyphAdvance(last.R)
+				return op, runText(&dst, op), last.X + float32(adv)/64
+			}
+		}
+		t.Fatalf("no text for %q", name)
+		return Op{}, "", 0
+	}
+	op, text, w := draw("Al")
+	if op.Px != int(8*unit+0.5) || text != "Al" {
+		t.Errorf("a short name: %d px %q, want %d px", op.Px, text, int(8*unit+0.5))
+	}
+	op, text, w = draw("Medium name")
+	if op.Px >= int(8*unit+0.5) || op.Px < int(5*unit+0.5) || text != "Medium name" || w > 45*unit+0.5 {
+		t.Errorf("a long name: %d px %q %.0f wide, want a size between 36 and 58 px, whole, within %.0f", op.Px, text, w, 45*unit)
+	}
+	op, text, w = draw("Doctor Strange (Mr.Giang) and more")
+	if op.Px != int(5*unit+0.5) || !strings.HasSuffix(text, "…") || len([]rune(text)) >= len("Doctor Strange (Mr.Giang) and more") || w > 45*unit+0.5 {
+		t.Errorf("a very long name: %d px %q %.0f wide, want the floor size 36, an ellipsis, within %.0f", op.Px, text, w, 45*unit)
+	}
+}

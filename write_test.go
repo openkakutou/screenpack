@@ -474,6 +474,7 @@ var enums = map[string][]string{
 	"Type":      {"image", "rect"},
 	"Direction": {"vertical", "horizontal"},
 	"By":        {"folder", "displayName", "author"},
+	"Side":      {"p1", "p2"},
 }
 
 var freeText = map[string]string{

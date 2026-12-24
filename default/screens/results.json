@@ -7,6 +7,12 @@
     { "type": "rect", "anchor": "right", "offset": [-4, 0], "size": [66, 72], "color": "#2c2c36", "radius": 1.4 },
     { "type": "rect", "anchor": "right", "offset": [-4.4, 0], "size": [65.2, 71.2], "color": "#141419f5", "radius": 1.1 },
     { "type": "image", "image": "images/accent.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6] },
+    { "type": "image", "image": "images/band-p1.png", "anchor": "bottomLeft", "size": [27, 62], "side": "p1" },
+    { "type": "image", "image": "images/band-p2.png", "anchor": "bottomLeft", "size": [27, 62], "side": "p2" },
+    { "type": "image", "image": "images/accent-p1.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6], "side": "p1" },
+    { "type": "image", "image": "images/accent-p2.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6], "side": "p2" },
+    { "type": "image", "image": "images/winner-p1.png", "anchor": "topLeft", "offset": [0, 81.2], "size": [64, 9.5], "side": "p1" },
+    { "type": "image", "image": "images/winner-p2.png", "anchor": "topLeft", "offset": [0, 81.2], "size": [64, 9.5], "side": "p2" },
     { "type": "image", "image": "images/stripes.png", "anchor": "left", "pivot": "left", "size": [48, 100], "tile": "both", "opacity": 0.05 }
   ],
   "transition": { "in": { "kind": "fade", "ms": 250 }, "out": { "kind": "fade", "ms": 150 } },

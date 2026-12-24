@@ -271,6 +271,9 @@ assertError(api.draw(without(defaultFiles, "fonts/NotoSans-Regular.ttf"), JSON.s
 // --- draw: the state shown ---
 const pressStart = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "title", 800, 450, 5000, '{"pressStart":true}').drawing);
 assert(pressStart.parts.some((p) => p.id === "title/pressStart") && !pressStart.parts.some((p) => p.id === "title/menu"), "draw: the press-start phase of the title has the prompt and no menu");
+const winner1 = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "results", 800, 450, 5000, '{"side":1}').drawing);
+const winner2 = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "results", 800, 450, 5000, '{"side":2}').drawing);
+assert(JSON.stringify(winner1.ops) !== JSON.stringify(winner2.ops), "draw: the results screen wears the colour of the side that won");
 const onePlayer = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "characterSelect", 800, 450, 5000, '{"players":1}').drawing);
 assert(!onePlayer.parts.some((p) => p.id === "characterSelect/portrait/p2"), "draw: one player on the select has no second portrait");
 assertError(api.draw(defaultFiles, JSON.stringify(model), "title", 800, 450, 0, "{"), ["drawing"], "draw: options that are not JSON");

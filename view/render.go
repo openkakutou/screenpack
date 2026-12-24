@@ -62,6 +62,8 @@ type Options struct {
 	PressStart bool
 	// Players is how many sides pick on the character select, 1 or 2 (0 is 2).
 	Players int
+	// Side is the side shown as the winner (results, victory) or as the one continuing (continue): 1 or 2 (0 is 1).
+	Side int
 }
 
 func sampleRoster() (roster []Entry, cells []int) {
@@ -89,6 +91,10 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 	dst := &DrawList{}
 	roster, cells := sampleRoster()
 	var ports PortraitSizes = samplePortraits{}
+	side := Side(opts.Side)
+	if side != Player2 {
+		side = Player1
+	}
 	menu := []string{"Arcade", "Free Battle", "Survival", "Survival Co-op", "Team Arcade", "Team Co-op", "Team Versus", "Time Attack", "Training", "Versus", "Versus Co-op", "Watch", "Replays", "Options", "Quit"}
 	switch screen {
 	case "title":
@@ -131,11 +137,11 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 			line("Super", "D, DF, F, D, DF, F + A"), line("Throw", "F + C"), line("Taunt", "Start"),
 			line("Dash", "F, F"), line("Backdash", "B, B"), line("Roll", "D, DF, F + A + B"), line("Guard cancel", "F + A + B")}})
 	case "results":
-		l.Results(dst, v, ResultsState{Message: "Player 1 wins", Score: "2 - 0", Winner: "Alex", WinnerChar: 0, Portraits: ports, Entries: []string{"Rematch", "Back to selection"}, Cursor: 0, ElapsedMs: elapsedMs})
+		l.Results(dst, v, ResultsState{Side: side, Message: "Player 1 wins", Score: "2 - 0", Winner: "Alex", WinnerChar: 0, Portraits: ports, Entries: []string{"Rematch", "Back to selection"}, Cursor: 0, ElapsedMs: elapsedMs})
 	case "continue":
-		l.Continue(dst, v, ContinueState{Message: "Continue?", Countdown: "9", Char: 0, Portraits: ports, Entries: []string{"Yes", "No"}, ElapsedMs: elapsedMs})
+		l.Continue(dst, v, ContinueState{Side: side, Message: "Continue?", Countdown: "9", Char: 0, Portraits: ports, Entries: []string{"Yes", "No"}, ElapsedMs: elapsedMs})
 	case "victory":
-		l.Victory(dst, v, VictoryState{Name: "Alex", Message: "Congratulations!", Char: 0, Portraits: ports, ElapsedMs: elapsedMs})
+		l.Victory(dst, v, VictoryState{Side: side, Name: "Alex", Message: "Congratulations!", Char: 0, Portraits: ports, ElapsedMs: elapsedMs})
 	case "error":
 		l.Error(dst, v, ErrorState{Title: "Something went wrong", Message: "No characters found. Put character folders in the characters folder.", Hint: "Press Enter to quit", ElapsedMs: elapsedMs})
 	default:

@@ -20,7 +20,8 @@
     "active":   { "font": "display", "size": 4.4, "color": "#ffffff", "align": "center" },
     "disabled": { "font": "display", "size": 4.2, "color": "#8a8a98", "align": "center" },
     "value":    { "font": "display", "size": 4.2, "color": "#f59e0b", "align": "right" },
-    "name":     { "font": "display", "size": 4, "color": "#ffffff",
+    "name":     { "font": "display", "size": 4.6, "color": "#ffffff",
+                  "fit": { "width": 56, "minSize": 3.4 },
                   "outline": { "color": "#0b0b0f", "width": 0.25 } },
     "big":      { "font": "display", "size": 16, "color": "#f59e0b", "align": "center" }
   },

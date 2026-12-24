@@ -15,8 +15,8 @@ Images and sounds are original, made by `tools/default-assets/look.sh` (every im
 | `images/cursor-96.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, menu cursor, 96 units wide |
 | `images/team-p1.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, player 1 (red) team menu cursor |
 | `images/team-p2.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, player 2 (blue) team menu cursor |
-| `images/cursor.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the grid cursor of player 1, bright and dim |
-| `images/cursor-p2.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the grid cursor of player 2, bright and dim |
+| `images/cursor.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the grid cursor of player 1 with its 1P mark, bright and dim |
+| `images/cursor-p2.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the grid cursor of player 2 with its 2P mark, bright and dim |
 | `images/accent.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the slanted accent of titles and panels |
 | `images/band-p1.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the title's red band |
 | `images/band-p2.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the title's blue band |
@@ -31,6 +31,11 @@ Images and sounds are original, made by `tools/default-assets/look.sh` (every im
 | `images/half-p2.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the versus screen's blue half |
 | `images/seam.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the versus screen's seam |
 | `images/stage-plate.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the versus screen's stage name plate |
+| `images/accent-p1.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the slanted accent in red, for the winner player 1 |
+| `images/accent-p2.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the slanted accent in blue, for the winner player 2 |
+| `images/cursor-both.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the grid cursor of two players on one cell, with both marks, bright and dim |
+| `images/winner-p1.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the winner's red name plate |
+| `images/winner-p2.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, the winner's blue name plate |
 | `images/arrows.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh` |
 | `images/stripes.png` | MIT | OpenKakutou contributors | `tools/default-assets/stripes.sh`, one diagonal line drawn with ImageMagick's own `left45` pattern |
 | `images/buttons.png` | MIT | OpenKakutou contributors | `tools/default-assets/look.sh`, letters set in Noto Sans Bold |

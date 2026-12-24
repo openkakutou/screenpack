@@ -165,3 +165,29 @@ func TestScreenpack_JSONKeepsSilentScreensApartFromMusiclessOnes(t *testing.T) {
 		t.Error("title has music left out, not silent: the key must be absent")
 	}
 }
+
+// The default screenpack wears the winner's colour on the three screens that have a winner, and keeps the
+// names inside their plates.
+func TestDefault_UsesTheWinnerSideAndFitsTheNames(t *testing.T) {
+	sp, err := Load(DefaultFS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	sides := func(list []Element) (p1, p2 bool) {
+		for _, e := range list {
+			p1 = p1 || e.Side == "p1"
+			p2 = p2 || e.Side == "p2"
+		}
+		return p1, p2
+	}
+	for name, list := range map[string][]Element{
+		"results": sp.Screens.Results.Background, "continue": sp.Screens.Continue.Background, "victory": sp.Screens.Victory.Background,
+	} {
+		if p1, p2 := sides(list); !p1 || !p2 {
+			t.Errorf("%s: an element for player 1 %v, for player 2 %v, want both", name, p1, p2)
+		}
+	}
+	if fit := sp.TextStyles["name"].Fit; fit == nil || fit.Width <= 0 || fit.MinSize <= 0 || fit.MinSize >= sp.TextStyles["name"].Size {
+		t.Errorf("the name style's fit = %+v, want a width and a floor under its size", fit)
+	}
+}

@@ -7,7 +7,15 @@
     { "type": "rect", "anchor": "center", "offset": [0, -8], "size": [400, 66], "color": "#0b0b10cc" },
     { "type": "image", "image": "images/stripes.png", "anchor": "center", "offset": [0, -8], "size": [400, 66], "tile": "both", "opacity": 0.05 },
     { "type": "rect", "anchor": "center", "offset": [0, -41], "size": [400, 0.4], "color": "#f59e0b" },
-    { "type": "rect", "anchor": "center", "offset": [0, 25], "size": [400, 0.4], "color": "#f59e0b" }
+    { "type": "rect", "anchor": "center", "offset": [0, 25], "size": [400, 0.4], "color": "#f59e0b" },
+    { "type": "rect", "anchor": "center", "offset": [0, -41], "size": [400, 0.4], "color": "#f0384a", "side": "p1" },
+    { "type": "rect", "anchor": "center", "offset": [0, 25], "size": [400, 0.4], "color": "#f0384a", "side": "p1" },
+    { "type": "image", "image": "images/band-p1.png", "anchor": "bottomLeft", "size": [27, 62], "side": "p1" },
+    { "type": "image", "image": "images/band-p1.png", "anchor": "bottomRight", "size": [27, 62], "side": "p1" },
+    { "type": "rect", "anchor": "center", "offset": [0, -41], "size": [400, 0.4], "color": "#3d8bff", "side": "p2" },
+    { "type": "rect", "anchor": "center", "offset": [0, 25], "size": [400, 0.4], "color": "#3d8bff", "side": "p2" },
+    { "type": "image", "image": "images/band-p2.png", "anchor": "bottomLeft", "size": [27, 62], "side": "p2" },
+    { "type": "image", "image": "images/band-p2.png", "anchor": "bottomRight", "size": [27, 62], "side": "p2" }
   ],
   "transition": { "in": { "kind": "fade", "ms": 400 }, "out": { "kind": "fade", "ms": 400 } },
   "portrait": { "anchor": "center", "offset": [0, -8], "size": [null, 60] },

@@ -2,7 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/openkakutou/screenpack/main/schema/v1/characterSelect.schema.json",
   "formatVersion": 1,
   "background": [
-    { "type": "image", "image": "images/duel.png", "anchor": "center", "size": [178, 100] },
+    { "type": "image", "image": "images/background.png", "anchor": "topLeft", "size": [400, 100] },
+    { "type": "image", "image": "images/duel.png", "anchor": "center", "size": [240, 100] },
     { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.7 },
     { "type": "image", "image": "images/select-p1.png", "anchor": "topLeft", "offset": [0, 12], "size": [58, 40], "transition": { "in": { "kind": "slide", "from": "left", "ms": 200 } } },
     { "type": "image", "image": "images/select-p2.png", "anchor": "topRight", "offset": [0, 12], "size": [58, 40], "transition": { "in": { "kind": "slide", "from": "right", "ms": 200 } } },
@@ -18,9 +19,9 @@
             "random": { "type": "text", "text": "?", "style": "active" } },
   "sort": { "by": "folder" },
   "cursor": {
-    "p1": { "type": "image", "sheet": "images/cursor.json", "animation": "pulse", "size": [9, 9] },
-    "p2": { "type": "image", "sheet": "images/cursor-p2.json", "animation": "pulse", "size": [9, 9] },
-    "both": { "type": "rect", "color": "#f59e0b40" }
+    "p1": { "type": "image", "sheet": "images/cursor.json", "animation": "pulse", "size": [12, 12] },
+    "p2": { "type": "image", "sheet": "images/cursor-p2.json", "animation": "pulse", "size": [12, 12] },
+    "both": { "type": "image", "sheet": "images/cursor-both.json", "animation": "pulse", "size": [12, 12] }
   },
   "portrait": { "p1": { "anchor": "topLeft", "offset": [4, 14], "size": [null, 38] },
                 "p2": { "anchor": "topRight", "offset": [-4, 14], "size": [null, 38] },

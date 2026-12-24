@@ -3,17 +3,19 @@
   "formatVersion": 1,
   "background": [
     { "type": "rect", "anchor": "topLeft", "size": [400, 100], "color": "#09090c" },
-    { "type": "image", "image": "images/half-p1.png", "anchor": "center", "pivot": "right", "offset": [11, 0], "size": [100, 100],
-      "transition": { "in": { "kind": "slide", "from": "left", "ms": 250 } } },
-    { "type": "image", "image": "images/half-p2.png", "anchor": "center", "pivot": "left", "offset": [-11, 0], "size": [100, 100],
-      "transition": { "in": { "kind": "slide", "from": "right", "ms": 250 } } },
-    { "type": "image", "image": "images/seam.png", "anchor": "center", "size": [23, 100] },
+    { "type": "image", "image": "images/half-p1.png", "anchor": "center", "pivot": "right", "offset": [11, 0], "size": [130, 100],
+      "transition": { "in": { "kind": "slide", "from": "left", "ms": 200 } } },
+    { "type": "image", "image": "images/half-p2.png", "anchor": "center", "pivot": "left", "offset": [-11, 0], "size": [130, 100],
+      "transition": { "in": { "kind": "slide", "from": "right", "ms": 200 } } },
+    { "type": "image", "image": "images/seam.png", "anchor": "center", "size": [23, 100],
+      "transition": { "in": { "kind": "fade", "ms": 90, "delayMs": 190 } } },
     { "type": "image", "image": "images/stage-plate.png", "anchor": "bottomLeft", "offset": [0, -3], "size": [58, 6.4] }
   ],
   "foreground": [
-    { "type": "image", "image": "images/vs.png", "anchor": "center", "offset": [0, -4], "size": [22, null] }
+    { "type": "image", "image": "images/vs.png", "anchor": "center", "offset": [0, -4], "size": [22, null],
+      "transition": { "in": { "kind": "fade", "ms": 90, "delayMs": 190 } } }
   ],
-  "transition": { "in": { "kind": "fade", "ms": 120 }, "out": { "kind": "fade", "ms": 200 } },
+  "transition": { "in": { "kind": "fade", "ms": 160 }, "out": { "kind": "fade", "ms": 200 } },
   "portrait": { "p1": { "anchor": "topLeft", "offset": [6, 16], "size": [null, 60] },
                 "p2": { "anchor": "topRight", "offset": [-6, 16], "size": [null, 60] } },
   "teamPortraits": {

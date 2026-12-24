@@ -67,6 +67,14 @@ type TextStyle struct {
 	Outline   *Outline `json:"outline"`
 	Shadow    *Shadow  `json:"shadow"`
 	Uppercase bool     `json:"uppercase"`
+	Fit       *Fit     `json:"fit"`
+}
+
+// Fit keeps a one-line text inside Width units: a wider text is drawn smaller, down to MinSize units,
+// then cut with an ellipsis.
+type Fit struct {
+	Width   float64 `json:"width"`
+	MinSize float64 `json:"minSize"`
 }
 
 // Outline is a text style's outline.
@@ -113,6 +121,9 @@ type Element struct {
 	Visible    *bool       `json:"visible"`
 	Opacity    *float64    `json:"opacity"`
 	Transition *Transition `json:"transition"`
+	// Side, "p1" or "p2", shows the element only when that side won the match (results, victory) or is the
+	// one continuing (continue); on any other screen it is not drawn.
+	Side string `json:"side"`
 	// Image is a still image; Sheet with Animation or Frame shows a sprite
 	// sheet instead.
 	Image     Path        `json:"image"`

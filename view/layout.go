@@ -24,6 +24,29 @@ type Layout struct {
 	pack    *Pack
 	rows    []Row
 	wrapped wrapCache
+	// side is "p1" or "p2" while a screen that has a winner is drawn: the elements of that side are drawn.
+	side string
+}
+
+// Side is a player side the game names on the screens that have a winner.
+type Side int
+
+// The sides: NoSide is the game saying nothing, and then no element of a side is drawn.
+const (
+	NoSide Side = iota
+	Player1
+	Player2
+)
+
+// name is the side's name in a screenpack: "p1", "p2" or "".
+func (s Side) name() string {
+	switch s {
+	case Player1:
+		return "p1"
+	case Player2:
+		return "p2"
+	}
+	return ""
 }
 
 // NewLayout returns a layout over pack.

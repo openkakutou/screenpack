@@ -98,6 +98,7 @@ An element is one drawn thing. Every element has `type` and the layout fields ab
 |---|---|---|
 | `visible` | boolean | Default `true`; `false` keeps the element out without deleting it. |
 | `opacity` | number 0–1 | Default `1`. |
+| `side` | `p1` or `p2`, optional | Draws the element only when that player side won the match (results, victory) or is the one continuing (continue), so a screen can wear the winner's colour. On any other screen, and when the game does not say which side, an element with a `side` is not drawn: keep a side-less element for what every case shows. |
 | `transition` | object | How it appears and leaves (see [Transitions](#transitions)). |
 
 | `type` | Extra fields | Draws |
@@ -143,6 +144,7 @@ An element shows a sheet with `"sheet": "images/cursor.json", "animation": "blin
 | `outline` | `{ "color", "width" }` | Optional outline, width in units. |
 | `shadow` | `{ "color", "offset": [x, y] }` | Optional drop shadow, offset in units. |
 | `uppercase` | boolean | Default `false`. |
+| `fit` | `{ "width", "minSize" }`, optional | Keeps a one-line text (a title, a name, a message, a `text` element) inside `width` units: a wider text is drawn smaller, down to `minSize` units, then cut and ended with `…`. A text that fits is drawn at `size`. It does not apply to the entries of a menu nor to the error message, which wraps. |
 
 A screen may add its own `textStyles`; a screen's style overrides a root style of the same id for that screen.
 

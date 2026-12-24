@@ -39,7 +39,9 @@
 //	                draws a screen of the model over the files' assets, as the
 //	                game draws it, with sample content: { drawing, error }.
 //	                optionsJSON picks the state shown: {"pressStart": bool,
-//	                "players": 1|2}, "{}" for the usual one.
+//	                "players": 1|2, "side": 1|2}, "{}" for the usual one; side
+//	                is the winner on the results and victory screens and the
+//	                player continuing on the continue screen.
 //	                drawing is JSON {width, height, ops, glyphs, parts}: the
 //	                list to paint (view.Op, view.Glyph) and the parts with
 //	                their id and box in pixels. Screens the model leaves out

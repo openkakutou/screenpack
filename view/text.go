@@ -94,8 +94,41 @@ func (l *Layout) text(dst *DrawList, view View, sc scope, lay *screenpack.Layout
 	if tint != "" {
 		s.style.Color = tint
 	}
+	s, text = l.fitted(s, text)
 	box := place(parent, lay, s.width(text), float32(s.style.Size)*s.unit, s.unit)
 	s.emit(dst, text, box.x, box.y+box.h/2, alpha)
+}
+
+// fitted is s and text made to fit the style's fit width: the text drawn smaller, a pixel at a time down to the
+// floor size, then cut and ended with an ellipsis. Without a fit, or when the text fits, they are unchanged.
+func (l *Layout) fitted(s styled, text string) (styled, string) {
+	fit := s.style.Fit
+	if fit == nil {
+		return s, text
+	}
+	limit := float32(fit.Width) * s.unit
+	if s.width(text) <= limit {
+		return s, text
+	}
+	floor := max(1, int(float32(fit.MinSize)*s.unit+0.5))
+	for px := s.px - 1; px >= floor; px-- {
+		face := l.pack.Face(s.font, px)
+		if face == nil {
+			break
+		}
+		s.px, s.face = px, face
+		if s.width(text) <= limit {
+			return s, text
+		}
+	}
+	runes := []rune(text)
+	for n := len(runes) - 1; n > 0; n-- {
+		cut := string(runes[:n]) + "…"
+		if s.width(cut) <= limit {
+			return s, cut
+		}
+	}
+	return s, "…"
 }
 
 // alignFactor is how far along a line of free width the text starts: the

@@ -7,7 +7,11 @@
     { "type": "image", "image": "images/grid.png", "anchor": "topLeft", "size": [400, 100], "tile": "both", "opacity": 0.7 },
     { "type": "rect", "anchor": "right", "offset": [-4, 0], "size": [66, 72], "color": "#2c2c36", "radius": 1.4 },
     { "type": "rect", "anchor": "right", "offset": [-4.4, 0], "size": [65.2, 71.2], "color": "#141419f5", "radius": 1.1 },
-    { "type": "image", "image": "images/accent.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6] }
+    { "type": "image", "image": "images/accent.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6] },
+    { "type": "image", "image": "images/band-p1.png", "anchor": "bottomLeft", "size": [27, 62], "side": "p1" },
+    { "type": "image", "image": "images/band-p2.png", "anchor": "bottomLeft", "size": [27, 62], "side": "p2" },
+    { "type": "image", "image": "images/accent-p1.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6], "side": "p1" },
+    { "type": "image", "image": "images/accent-p2.png", "anchor": "right", "pivot": "topLeft", "offset": [-67, -37.3], "size": [18, 2.6], "side": "p2" }
   ],
   "transition": { "in": { "kind": "fade", "ms": 250 }, "out": { "kind": "fade", "ms": 150 } },
   "portrait": { "anchor": "left", "offset": [6, -4], "size": [null, 55] },
