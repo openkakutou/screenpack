@@ -10,3 +10,5 @@ status: accepted
 **Limits.** Portraits are ops the caller paints as stand-ins (no characters); the stage preview is the game's placeholder rectangle; the options tabs are not drawn (as in the game).
 
 **Measured against the game (2026-12-24).** The press-start title at 1280 x 720 from the game's native build was compared with `Draw`: text and logo boxes agree to within the glyphs' side bearings (see screenpack-editor `docs/fidelity.md`). The other screens were not compared with a real capture.
+
+**Measured against the game, again (2026-12-24).** Twenty states of the game's own screens, among them the results, continue and error screens and the character select with two players and the team menu, were compared with `view`'s layout: every box of ink is within one pixel. Nothing needed correcting. The sample states of `Draw` are now the game's own entries.

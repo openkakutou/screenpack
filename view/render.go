@@ -89,7 +89,7 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 	dst := &DrawList{}
 	roster, cells := sampleRoster()
 	var ports PortraitSizes = samplePortraits{}
-	menu := []string{"Arcade", "Versus", "Training", "Options", "Quit"}
+	menu := []string{"Arcade", "Free Battle", "Survival", "Survival Co-op", "Team Arcade", "Team Co-op", "Team Versus", "Time Attack", "Training", "Versus", "Versus Co-op", "Watch", "Replays", "Options", "Quit"}
 	switch screen {
 	case "title":
 		phase := PhaseMenu
@@ -112,15 +112,16 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 		}
 		l.StageSelect(dst, v, StageSelectState{Title: "Select a stage", Roster: stages, Cells: []int{0, 1, 2, 3, 4}, Cursor: 1, ElapsedMs: elapsedMs})
 	case "matchSetup":
-		l.MatchSetup(dst, v, MatchSetupState{Title: "Match setup", Cursor: 1, ElapsedMs: elapsedMs, Rows: []Row{
-			{Label: "Rounds", Values: [2]string{"3"}}, {Label: "Time", Values: [2]string{"99"}}, {Label: "Life", Values: [2]string{"100%"}}, {Label: "Difficulty", Values: [2]string{"Normal"}}}})
+		l.MatchSetup(dst, v, MatchSetupState{Title: "Match setup", Cursor: 3, ElapsedMs: elapsedMs, Rows: []Row{
+			{Label: "Rounds", Values: [2]string{"best of 3"}}, {Label: "Time", Values: [2]string{"99 seconds"}},
+			{Label: "Player 2", Values: [2]string{"Human"}}, {Label: "Start match"}}})
 	case "versus":
 		l.Versus(dst, v, VersusState{P1: "Alex", P2: "Blake", Stage: "Rooftop Dusk", P1Char: 0, P2Char: 1, Portraits: ports, ElapsedMs: elapsedMs})
 	case "options":
-		l.Options(dst, v, OptionsState{Title: "Options", Cursor: 1, ElapsedMs: elapsedMs, Prompt: "Up and down to choose", Rows: []Row{
-			{Label: "Volume", Values: [2]string{"80%"}}, {Label: "Language", Values: [2]string{"English"}}, {Label: "Controls", Values: [2]string{">"}}, {Label: "Back"}}})
+		l.Options(dst, v, OptionsState{Title: "Options", Cursor: 0, ElapsedMs: elapsedMs, Rows: []Row{
+			{Label: "Gameplay"}, {Label: "Audio"}, {Label: "Video"}, {Label: "Controls"}, {Label: "Appearance"}, {Label: "Back"}}})
 	case "pause":
-		l.Pause(dst, v, PauseState{Title: "Pause", Entries: []string{"Resume", "Move list", "Restart", "Quit"}, Cursor: 0, ElapsedMs: elapsedMs})
+		l.Pause(dst, v, PauseState{Title: "Pause", Entries: []string{"Continue", "Restart", "Character Change", "Move List", "Options", "Exit"}, Cursor: 0, ElapsedMs: elapsedMs})
 	case "moveList":
 		line := func(name, keys string) MoveLine {
 			return MoveLine{{Align: MoveLeft, Runs: []MoveRun{{Text: name}}}, {Align: MoveRight, Runs: []MoveRun{{Text: keys}}}}
@@ -130,13 +131,13 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 			line("Super", "D, DF, F, D, DF, F + A"), line("Throw", "F + C"), line("Taunt", "Start"),
 			line("Dash", "F, F"), line("Backdash", "B, B"), line("Roll", "D, DF, F + A + B"), line("Guard cancel", "F + A + B")}})
 	case "results":
-		l.Results(dst, v, ResultsState{Message: "You win", Score: "12 400", Winner: "Alex", WinnerChar: 0, Portraits: ports, Entries: []string{"Rematch", "Character select", "Quit"}, Cursor: 0, ElapsedMs: elapsedMs})
+		l.Results(dst, v, ResultsState{Message: "Player 1 wins", Score: "2 - 0", Winner: "Alex", WinnerChar: 0, Portraits: ports, Entries: []string{"Rematch", "Back to selection"}, Cursor: 0, ElapsedMs: elapsedMs})
 	case "continue":
 		l.Continue(dst, v, ContinueState{Message: "Continue?", Countdown: "9", Char: 0, Portraits: ports, Entries: []string{"Yes", "No"}, ElapsedMs: elapsedMs})
 	case "victory":
-		l.Victory(dst, v, VictoryState{Name: "Alex", Message: "Victory", Char: 0, Portraits: ports, ElapsedMs: elapsedMs})
+		l.Victory(dst, v, VictoryState{Name: "Alex", Message: "Congratulations!", Char: 0, Portraits: ports, ElapsedMs: elapsedMs})
 	case "error":
-		l.Error(dst, v, ErrorState{Title: "Something went wrong", Message: "The stage file could not be read. Check that the folder is complete and try again.", Hint: "Press any key", ElapsedMs: elapsedMs})
+		l.Error(dst, v, ErrorState{Title: "Something went wrong", Message: "No characters found. Put character folders in the characters folder.", Hint: "Press Enter to quit", ElapsedMs: elapsedMs})
 	default:
 		return nil, fmt.Errorf("unknown screen %q", screen)
 	}
