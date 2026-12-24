@@ -248,7 +248,7 @@ assert(Buffer.compare(Buffer.from(bundled.files["screenpack.json"]), Buffer.from
 assertError(api.defaultFiles(1), ["files"], "defaultFiles: an argument");
 
 // --- draw ---
-const drawn = api.draw(defaultFiles, JSON.stringify(model), "title", 800, 450, 5000);
+const drawn = api.draw(defaultFiles, JSON.stringify(model), "title", 800, 450, 5000, "{}");
 assert(drawn.error === null, `draw: the title screen reports no error (got: ${drawn.error})`);
 const drawing = JSON.parse(drawn.drawing);
 assertEqual([drawing.width, drawing.height], [800, 450], "draw: the drawing has the size asked");
@@ -256,14 +256,21 @@ assert(drawing.ops.length > 0 && drawing.parts.length > 0, "draw: ops and parts 
 const logo = drawing.parts.find((p) => p.id === "title/logo");
 assert(logo !== undefined && Math.abs(logo.w - 450) < 1 && Math.abs(logo.y - 63) < 1, "draw: the logo is where its anchor, offset and size put it");
 for (const name of screenNames) {
-	const one = api.draw(defaultFiles, JSON.stringify(model), name, 640, 360, 0);
+	const one = api.draw(defaultFiles, JSON.stringify(model), name, 640, 360, 0, "{}");
 	assert(one.error === null && JSON.parse(one.drawing).ops.length > 0, `draw: ${name} is drawn`);
 }
 const moved = structuredClone(model);
 moved.screens.title.logo.offset[1] += 10;
-const movedLogo = JSON.parse(api.draw(defaultFiles, JSON.stringify(moved), "title", 800, 450, 5000).drawing).parts.find((p) => p.id === "title/logo");
+const movedLogo = JSON.parse(api.draw(defaultFiles, JSON.stringify(moved), "title", 800, 450, 5000, "{}").drawing).parts.find((p) => p.id === "title/logo");
 assert(Math.abs(movedLogo.y - 108) < 1, "draw: an edited offset moves the part");
-assertError(api.draw(defaultFiles, JSON.stringify(model), "credits", 800, 450, 0), ["drawing"], "draw: an unknown screen");
-assertError(api.draw(defaultFiles, JSON.stringify(model), "title", "wide", 450, 0), ["drawing"], "draw: a size that is not a number");
-assertError(api.draw(defaultFiles, "{", "title", 800, 450, 0), ["drawing"], "draw: a model that is not JSON");
-assertError(api.draw(without(defaultFiles, "fonts/NotoSans-Regular.ttf"), JSON.stringify(model), "title", 800, 450, 0), ["drawing"], "draw: a font that is missing");
+assertError(api.draw(defaultFiles, JSON.stringify(model), "credits", 800, 450, 0, "{}"), ["drawing"], "draw: an unknown screen");
+assertError(api.draw(defaultFiles, JSON.stringify(model), "title", "wide", 450, 0, "{}"), ["drawing"], "draw: a size that is not a number");
+assertError(api.draw(defaultFiles, "{", "title", 800, 450, 0, "{}"), ["drawing"], "draw: a model that is not JSON");
+assertError(api.draw(without(defaultFiles, "fonts/NotoSans-Regular.ttf"), JSON.stringify(model), "title", 800, 450, 0, "{}"), ["drawing"], "draw: a font that is missing");
+
+// --- draw: the state shown ---
+const pressStart = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "title", 800, 450, 5000, '{"pressStart":true}').drawing);
+assert(pressStart.parts.some((p) => p.id === "title/pressStart") && !pressStart.parts.some((p) => p.id === "title/menu"), "draw: the press-start phase of the title has the prompt and no menu");
+const onePlayer = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "characterSelect", 800, 450, 5000, '{"players":1}').drawing);
+assert(!onePlayer.parts.some((p) => p.id === "characterSelect/portrait/p2"), "draw: one player on the select has no second portrait");
+assertError(api.draw(defaultFiles, JSON.stringify(model), "title", 800, 450, 0, "{"), ["drawing"], "draw: options that are not JSON");

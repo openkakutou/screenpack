@@ -35,9 +35,11 @@
 //
 //	defaultFiles()  the default screenpack's files, every file of it, assets
 //	                included: { files, error }, files as in save
-//	draw(files, screenpackJSON, screen, width, height, elapsedMs)
+//	draw(files, screenpackJSON, screen, width, height, elapsedMs, optionsJSON)
 //	                draws a screen of the model over the files' assets, as the
 //	                game draws it, with sample content: { drawing, error }.
+//	                optionsJSON picks the state shown: {"pressStart": bool,
+//	                "players": 1|2}, "{}" for the usual one.
 //	                drawing is JSON {width, height, ops, glyphs, parts}: the
 //	                list to paint (view.Op, view.Glyph) and the parts with
 //	                their id and box in pixels. Screens the model leaves out
@@ -69,7 +71,7 @@ func main() {
 		"save":         export("save", 2, []string{"files", "changed", "removed", "problems"}, save),
 		"create":       export("create", 1, []string{"files", "changed", "problems"}, create),
 		"defaultFiles": export("defaultFiles", 0, []string{"files"}, defaultFiles),
-		"draw":         export("draw", 6, []string{"drawing"}, draw),
+		"draw":         export("draw", 7, []string{"drawing"}, draw),
 	}))
 
 	// Registered js.Func callbacks do not keep the Go runtime alive.
@@ -338,6 +340,13 @@ func draw(args []js.Value) (map[string]any, error) {
 	if args[2].Type() != js.TypeString {
 		return nil, errors.New("screen: expected a string")
 	}
+	if args[6].Type() != js.TypeString {
+		return nil, errors.New("options: expected a string")
+	}
+	var opts view.Options
+	if err := json.Unmarshal([]byte(args[6].String()), &opts); err != nil {
+		return nil, fmt.Errorf("options: %w", err)
+	}
 	for i := 3; i < 6; i++ {
 		if args[i].Type() != js.TypeNumber {
 			return nil, fmt.Errorf("argument %d: expected a number", i+1)
@@ -351,7 +360,7 @@ func draw(args []js.Value) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	drawing, err := pack.Draw(args[2].String(), args[3].Int(), args[4].Int(), args[5].Int())
+	drawing, err := pack.DrawWith(args[2].String(), args[3].Int(), args[4].Int(), args[5].Int(), opts)
 	if err != nil {
 		return nil, err
 	}

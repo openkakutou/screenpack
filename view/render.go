@@ -46,10 +46,22 @@ func (samplePortraits) PortraitSize(_ int, large bool) (w, h float32, ok bool) {
 	return 40, 40, true
 }
 
+// sampleNames are made up: a screenpack has no characters, and none of a real game's is used.
 var sampleNames = []string{
-	"Kyo", "Iori", "Terry", "Mai", "Ryu", "Ken", "Chun-Li", "Guile",
-	"Sagat", "Vega", "Zangief", "Blanka", "Dhalsim", "Honda", "Balrog", "Cammy",
-	"Akuma", "Sakura", "Dan", "Rose",
+	"Alex", "Blake", "Casey", "Drew", "Emery", "Frankie", "Gray", "Harper",
+	"Indigo", "Jules", "Kai", "Lane", "Morgan", "Nico", "Orion", "Parker",
+	"Quinn", "Riley", "Sage", "Tatum",
+}
+
+// sampleStages are made up too.
+var sampleStages = []string{"Rooftop Dusk", "Harbour Lights", "Quiet Garden", "Old Gym", "Neon Alley"}
+
+// Options choose the state a screen is shown in.
+type Options struct {
+	// PressStart shows the title's press-start prompt instead of its menu.
+	PressStart bool
+	// Players is how many sides pick on the character select, 1 or 2 (0 is 2).
+	Players int
 }
 
 func sampleRoster() (roster []Entry, cells []int) {
@@ -64,6 +76,11 @@ func sampleRoster() (roster []Entry, cells []int) {
 // sample content: menus with usual entries, a roster of twenty names, and a
 // stand-in for each portrait.
 func (p *Pack) Draw(screen string, w, h, elapsedMs int) (*Drawing, error) {
+	return p.DrawWith(screen, w, h, elapsedMs, Options{})
+}
+
+// DrawWith is Draw in the state the options choose.
+func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Drawing, error) {
 	if w < 1 || h < 1 {
 		return nil, fmt.Errorf("size %dx%d", w, h)
 	}
@@ -75,22 +92,30 @@ func (p *Pack) Draw(screen string, w, h, elapsedMs int) (*Drawing, error) {
 	menu := []string{"Arcade", "Versus", "Training", "Options", "Quit"}
 	switch screen {
 	case "title":
-		l.Title(dst, v, TitleState{Phase: PhaseMenu, Entries: menu, Cursor: 1, ElapsedMs: elapsedMs, Version: "0.1.0"})
+		phase := PhaseMenu
+		if opts.PressStart {
+			phase = PhasePressStart
+		}
+		l.Title(dst, v, TitleState{Phase: phase, Entries: menu, Cursor: 1, ElapsedMs: elapsedMs, Version: "0.1.0"})
 	case "characterSelect":
 		l.CharacterSelect(dst, v, SelectState{
 			Title: "Select your fighter", Roster: roster, Cells: cells,
-			Sides:     [2]SideSelect{{Shown: true, Cursor: 2}, {Shown: true, Cursor: 5}},
+			Sides:     [2]SideSelect{{Shown: true, Cursor: 2}, {Shown: opts.Players != 1, Cursor: 5}},
 			Focus:     2,
 			TeamMenu:  TeamMenuState{Open: true, Title: "Mode", Rows: []Row{{Label: "Single"}, {Label: "Simul"}, {Label: "Turns"}}, Cursor: 1, Counted: true, Count: 2},
 			Portraits: ports, ElapsedMs: elapsedMs,
 		})
 	case "stageSelect":
-		l.StageSelect(dst, v, StageSelectState{Title: "Select a stage", Roster: roster, Cells: cells[:5], Cursor: 1, ElapsedMs: elapsedMs})
+		var stages []Entry
+		for _, name := range sampleStages {
+			stages = append(stages, Entry{Display: name})
+		}
+		l.StageSelect(dst, v, StageSelectState{Title: "Select a stage", Roster: stages, Cells: []int{0, 1, 2, 3, 4}, Cursor: 1, ElapsedMs: elapsedMs})
 	case "matchSetup":
 		l.MatchSetup(dst, v, MatchSetupState{Title: "Match setup", Cursor: 1, ElapsedMs: elapsedMs, Rows: []Row{
 			{Label: "Rounds", Values: [2]string{"3"}}, {Label: "Time", Values: [2]string{"99"}}, {Label: "Life", Values: [2]string{"100%"}}, {Label: "Difficulty", Values: [2]string{"Normal"}}}})
 	case "versus":
-		l.Versus(dst, v, VersusState{P1: "Kyo", P2: "Iori", Stage: "Dojo", P1Char: 0, P2Char: 1, Portraits: ports, ElapsedMs: elapsedMs})
+		l.Versus(dst, v, VersusState{P1: "Alex", P2: "Blake", Stage: "Rooftop Dusk", P1Char: 0, P2Char: 1, Portraits: ports, ElapsedMs: elapsedMs})
 	case "options":
 		l.Options(dst, v, OptionsState{Title: "Options", Cursor: 1, ElapsedMs: elapsedMs, Prompt: "Up and down to choose", Rows: []Row{
 			{Label: "Volume", Values: [2]string{"80%"}}, {Label: "Language", Values: [2]string{"English"}}, {Label: "Controls", Values: [2]string{">"}}, {Label: "Back"}}})
@@ -105,11 +130,11 @@ func (p *Pack) Draw(screen string, w, h, elapsedMs int) (*Drawing, error) {
 			line("Super", "D, DF, F, D, DF, F + A"), line("Throw", "F + C"), line("Taunt", "Start"),
 			line("Dash", "F, F"), line("Backdash", "B, B"), line("Roll", "D, DF, F + A + B"), line("Guard cancel", "F + A + B")}})
 	case "results":
-		l.Results(dst, v, ResultsState{Message: "You win", Score: "12 400", Winner: "Kyo", WinnerChar: 0, Portraits: ports, Entries: []string{"Rematch", "Character select", "Quit"}, Cursor: 0, ElapsedMs: elapsedMs})
+		l.Results(dst, v, ResultsState{Message: "You win", Score: "12 400", Winner: "Alex", WinnerChar: 0, Portraits: ports, Entries: []string{"Rematch", "Character select", "Quit"}, Cursor: 0, ElapsedMs: elapsedMs})
 	case "continue":
 		l.Continue(dst, v, ContinueState{Message: "Continue?", Countdown: "9", Char: 0, Portraits: ports, Entries: []string{"Yes", "No"}, ElapsedMs: elapsedMs})
 	case "victory":
-		l.Victory(dst, v, VictoryState{Name: "Kyo", Message: "Victory", Char: 0, Portraits: ports, ElapsedMs: elapsedMs})
+		l.Victory(dst, v, VictoryState{Name: "Alex", Message: "Victory", Char: 0, Portraits: ports, ElapsedMs: elapsedMs})
 	case "error":
 		l.Error(dst, v, ErrorState{Title: "Something went wrong", Message: "The stage file could not be read. Check that the folder is complete and try again.", Hint: "Press any key", ElapsedMs: elapsedMs})
 	default:

@@ -122,3 +122,63 @@ func TestPack_Draw_RefusesWhatItCannotDraw(t *testing.T) {
 		t.Error("an empty picture is drawn")
 	}
 }
+
+// The title shows either the press-start prompt or the menu, as the game does by phase.
+func TestPack_DrawWith_ShowsThePressStartPhaseOrTheMenu(t *testing.T) {
+	pack := defaultPack(t, nil)
+
+	start, err := pack.DrawWith("title", 1280, 720, 5000, Options{PressStart: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	menu, err := pack.DrawWith("title", 1280, 720, 5000, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	part(t, start, "title/pressStart")
+	for _, p := range start.Parts {
+		if p.ID == "title/menu" {
+			t.Error("the press-start phase draws the menu")
+		}
+	}
+	part(t, menu, "title/menu")
+}
+
+// With one player the second side has no cursor and no portrait on the character select.
+func TestPack_DrawWith_ShowsOneOrTwoPlayersOnTheSelect(t *testing.T) {
+	pack := defaultPack(t, nil)
+
+	one, err := pack.DrawWith("characterSelect", 1280, 720, 5000, Options{Players: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	two, err := pack.DrawWith("characterSelect", 1280, 720, 5000, Options{Players: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	has := func(d *Drawing, id string) bool {
+		for _, p := range d.Parts {
+			if p.ID == id {
+				return true
+			}
+		}
+		return false
+	}
+	if has(one, "characterSelect/portrait/p2") || !has(one, "characterSelect/portrait/p1") {
+		t.Error("one player: want the first portrait only")
+	}
+	if !has(two, "characterSelect/portrait/p2") {
+		t.Error("two players: want both portraits")
+	}
+}
+
+// The sample names are made up: none belongs to a real game.
+func TestSampleNames_AreNeutral(t *testing.T) {
+	for _, real := range []string{"Kyo", "Iori", "Terry", "Mai", "Ryu", "Ken", "Chun-Li", "Guile", "Sagat", "Vega", "Zangief", "Blanka", "Dhalsim", "Honda", "Balrog", "Cammy", "Akuma", "Sakura", "Dan", "Rose"} {
+		if slices.Contains(sampleNames, real) {
+			t.Errorf("sample name %q is a real game's", real)
+		}
+	}
+}

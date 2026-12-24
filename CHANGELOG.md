@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-24
+
+### Added
+- `view.Options` and `Pack.DrawWith` choose the state a screen is drawn in: the title's press-start prompt or its menu, one player or two on the character select; the WebAssembly `draw` takes them as a seventh argument, a JSON string (`"{}"` for the usual state).
+
+### Changed
+- The sample content `draw` fills in is made up: twenty neutral first names and five stage names (the stage screen lists stages) replace names of characters of real games. `draw` takes the new seventh argument, so callers of v0.12.0 must pass `"{}"`.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added
@@ -83,7 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/openkakutou/screenpack/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/openkakutou/screenpack/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/openkakutou/screenpack/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/openkakutou/screenpack/compare/v0.9.0...v0.10.0
