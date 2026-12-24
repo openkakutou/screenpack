@@ -18,7 +18,7 @@
 - Reference checks (`load.go`) and fallback filling (`resolve.go`) walk the model types by reflection; only `Screens.slot` in `model.go` lists screens by name.
 - Each `panic` guards embedded data that cannot be missing and says why in a comment (`default_fs.go`, `schema/schema.go`).
 - The WASM entrypoint adds no behavior: it calls the root package, JSON-encodes the results, and turns every error or panic into an `error` field.
-- There is no write path yet: the library only reads screenpacks.
+- Writing patches the original JSONC rather than printing the model: `Save` compares the model with the tree it was loaded from and edits the `hujson` syntax tree of each changed file (`write.go`); a file with no difference is returned as read.
 
 ## Other context files
 - [`models.md`](models.md) — data models

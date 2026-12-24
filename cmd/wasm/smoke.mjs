@@ -53,14 +53,17 @@ function assertError(result, nulls, message) {
 	}
 }
 
-// assertProblems checks a failed load or resolve: the list of problems, each
-// with a file, a JSON Pointer path and a reason, and nothing else.
+// assertProblems checks a failed load, resolve, save or create: the list of
+// problems, each with a file, a JSON Pointer path, a reason and, when there is
+// a line to name, that line, and nothing else.
 function assertProblems(result, nulls, message) {
 	assertError(result, nulls, message);
 	const problems = JSON.parse(result.problems);
 	assert(Array.isArray(problems) && problems.length > 0, `${message}: problems is a non-empty array`);
 	for (const problem of problems) {
-		assertEqual(Object.keys(problem).sort(), ["file", "path", "reason"], `${message}: a problem has file, path and reason`);
+		const keys = Object.keys(problem).sort().filter((key) => key !== "line");
+		assertEqual(keys, ["file", "path", "reason"], `${message}: a problem has file, path and reason`);
+		assert(problem.line === undefined || Number.isInteger(problem.line), `${message}: a problem's line is a number`);
 		assert(typeof problem.file === "string" && problem.file.length > 0, `${message}: a problem names its file`);
 		assert(typeof problem.reason === "string" && problem.reason.length > 0, `${message}: a problem has a reason`);
 	}
@@ -167,3 +170,72 @@ assertEqual(JSON.parse(complete.fromDefault), [], "resolve: a complete pack borr
 
 assertProblems(api.resolve(without(defaultFiles, "screenpack.json")), resolveNulls, "resolve: no screenpack.json");
 assertError(api.resolve(), ["screens", "fromDefault", "default", "warnings", "problems"], "resolve: no argument");
+
+// --- save ---
+const decoder = new TextDecoder();
+const encoder = new TextEncoder();
+
+// A pack with comments and its own line ends, to see them kept.
+const commented = { ...defaultFiles };
+commented["screens/pause.json"] = encoder.encode("// my pause screen\r\n" + decoder.decode(defaultFiles["screens/pause.json"]).replace(/\n/g, "\r\n"));
+const model = JSON.parse(api.load(commented).screenpack);
+
+const unchanged = api.save(commented, JSON.stringify(model));
+assert(unchanged.error === null, `save: an unedited model reports no error (got: ${unchanged.error})`);
+assertEqual(JSON.parse(unchanged.changed), [], "save: an unedited model changes no file");
+assertEqual(JSON.parse(unchanged.removed), [], "save: an unedited model removes no file");
+assert(unchanged.files["screens/pause.json"] instanceof Uint8Array, "save: files are Uint8Array by path");
+assert(
+	Object.keys(unchanged.files).every((name) => Buffer.compare(Buffer.from(unchanged.files[name]), Buffer.from(commented[name])) === 0),
+	"save: every file of an unedited model has the bytes it was read from",
+);
+assertEqual(Object.keys(unchanged.files).sort(), Object.keys(commented).filter((name) => name.endsWith(".json")).sort(), "save: files are the JSON files");
+
+const edited = structuredClone(model);
+edited.name = "Edited pack";
+edited.screens.pause.menu.spacing = 9.5;
+const saved = api.save(commented, JSON.stringify(edited));
+assert(saved.error === null, `save: an edited model reports no error (got: ${saved.error})`);
+assertEqual(JSON.parse(saved.changed).sort(), ["screens/pause.json", "screenpack.json"].sort(), "save: only the files that changed are written again");
+const pauseText = decoder.decode(saved.files["screens/pause.json"]);
+assert(pauseText.startsWith("// my pause screen\r\n"), "save: a comment of a changed file is kept");
+assert(/"spacing": 9\.5/.test(pauseText) && !pauseText.replace(/\r\n/g, "").includes("\n"), "save: the edited value is written in place, line ends kept");
+assert(decoder.decode(saved.files["screenpack.json"]).includes('"name": "Edited pack"'), "save: the root file has the new name");
+const reloaded = api.load({ ...commented, ...saved.files });
+assert(reloaded.error === null && JSON.parse(reloaded.screenpack).name === "Edited pack", "save: the written files load, with the edit");
+
+const removedScreen = structuredClone(model);
+delete removedScreen.screens.victory;
+const without_ = api.save(commented, JSON.stringify(removedScreen));
+assertEqual(JSON.parse(without_.removed), ["screens/victory.json"], "save: a screen taken out of the model is removed");
+assert(!("screens/victory.json" in without_.files), "save: a removed screen is not in files");
+
+const broken = structuredClone(model);
+broken.screens.title.menu.anchor = "nowhere";
+const brokenResult = api.save(commented, JSON.stringify(broken));
+const brokenProblems = assertProblems(brokenResult, ["files", "changed", "removed"], "save: a value the schema refuses");
+assert(brokenProblems.some((p) => p.file === "screens/title.json" && p.path === "/menu/anchor" && p.line > 0), "save: the problem names the file, the pointer and the line");
+
+assertError(api.save(commented), ["files", "changed", "removed", "problems"], "save: no model");
+assertError(api.save(commented, "{not json"), ["files", "changed", "removed", "problems"], "save: a model that is not JSON");
+assertError(api.save(commented, 12), ["files", "changed", "removed", "problems"], "save: a model that is not a string");
+assertProblems(api.save(without(commented, "images/logo.png"), JSON.stringify(model)), ["files", "changed", "removed"], "save: a screenpack that does not load");
+
+// --- create ---
+const fresh = {
+	name: "New pack", author: "Me", version: "0.1.0",
+	fonts: { body: "fonts/NotoSans-Regular.ttf" },
+	textStyles: { default: { font: "body", size: 3.5, color: "#ffffff" } },
+	sounds: { move: "sounds/move.ogg", confirm: "sounds/confirm.ogg", cancel: "sounds/cancel.ogg", error: "sounds/error.ogg" },
+};
+const created = api.create(JSON.stringify(fresh));
+assert(created.error === null, `create: a minimal model reports no error (got: ${created.error})`);
+assertEqual(Object.keys(created.files), ["screenpack.json"], "create: a model with no screen is one file");
+const createdText = decoder.decode(created.files["screenpack.json"]);
+assert(createdText.startsWith('{\n  "$schema": ') && createdText.includes('\n  "formatVersion": 1,\n  "name": "New pack",'), "create: the file is laid out with its schema and format version first");
+assertEqual(JSON.parse(created.changed), ["screenpack.json"], "create: every file is listed as written");
+const createdPack = { ...Object.fromEntries(Object.entries(defaultFiles).filter(([name]) => !name.startsWith("screens/"))), ...created.files };
+assert(api.load(createdPack).error === null, "create: the file loads beside its assets");
+assertProblems(api.create(JSON.stringify({ name: "Only a name" })), ["files", "changed"], "create: a model that lacks what the schema requires");
+assertError(api.create(), ["files", "changed", "problems"], "create: no argument");
+assertError(api.create("{"), ["files", "changed", "problems"], "create: a model that is not JSON");

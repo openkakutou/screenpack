@@ -8,6 +8,7 @@ import (
 	"maps"
 	"path"
 	"reflect"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -27,6 +28,9 @@ type Problem struct {
 	File   string `json:"file"`
 	Path   string `json:"path"`
 	Reason string `json:"reason"`
+	// Line is the line in File of the value at Path (of the nearest one the
+	// file has), or of the syntax error; 0 when there is none to name.
+	Line int `json:"line,omitempty"`
 }
 
 // Problems lists every problem found; as an error, one per line.
@@ -35,9 +39,13 @@ type Problems []Problem
 func (ps Problems) Error() string {
 	lines := make([]string, len(ps))
 	for i, p := range ps {
-		lines[i] = p.File + ": " + p.Reason
+		where := p.File
+		if p.Line > 0 {
+			where += ":" + strconv.Itoa(p.Line)
+		}
+		lines[i] = where + ": " + p.Reason
 		if p.Path != "" {
-			lines[i] = p.File + ": " + p.Path + ": " + p.Reason
+			lines[i] = where + ": " + p.Path + ": " + p.Reason
 		}
 	}
 	return strings.Join(lines, "\n")
@@ -79,7 +87,24 @@ type loader struct {
 }
 
 func (l *loader) add(file, at, reason string) {
-	l.problems = append(l.problems, Problem{File: file, Path: at, Reason: reason})
+	l.problems = append(l.problems, Problem{File: file, Path: at, Reason: reason, Line: l.lineOf(file, at, reason)})
+}
+
+// syntaxLine finds the line a JSON syntax error names ("line 3, column 5").
+var syntaxLine = regexp.MustCompile(`line (\d+)`)
+
+// lineOf is the line of a problem: where the syntax error says it is, else
+// where the JSON Pointer is in the file.
+func (l *loader) lineOf(file, at, reason string) int {
+	if m := syntaxLine.FindStringSubmatch(reason); m != nil {
+		n, _ := strconv.Atoi(m[1])
+		return n
+	}
+	data, err := fs.ReadFile(l.fsys, file)
+	if err != nil {
+		return 0
+	}
+	return lineOf(data, at)
 }
 
 // read validates file against the schema of kind and decodes it into v.

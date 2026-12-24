@@ -478,3 +478,28 @@ A screenpack is refused, with an error naming the file, the field as a JSON path
 - a `teamMenu` side's `hidden` hides all four team modes, so the menu would offer none.
 
 Unknown menu entry ids in `order` or `hidden` are **not** errors (see [Menus](#menus)). The game reports a refused screenpack and falls back to `default`.
+
+## Writing a screenpack back
+
+A tool that edits a screenpack loads it with `LoadDocument`, changes the model and calls `Save`.
+
+- A file the edit did not touch is written as it was read, byte for byte: comments, spacing and line ends (LF or CRLF).
+- A file that changed has only the lines of the edit rewritten; the comments around them stay, and the comments before a removed member move to what follows it.
+- A field left unset is a member left out of the file, except `demo`, a frame's `ms` and an outline's `width`, which the schemas require. A screen that asks for no music is written `"music": null`.
+- A screen taken out of the model is listed in `Removed`; a new screen is a new file. `New` writes a screenpack that has no files yet.
+- The result is checked as `Load` checks it, and a problem names the file, the JSON Pointer and the line: `screens/title.json:12: /menu/anchor: value must be one of ...`.
+
+```mermaid
+sequenceDiagram
+    participant Editor
+    participant Doc as Document
+    participant Disk as Files
+    Editor->>Doc: LoadDocument(files)
+    Doc-->>Editor: model (and the bytes and trees it came from)
+    Editor->>Editor: edit the model
+    Editor->>Doc: Save()
+    Doc->>Doc: compare trees, patch changed files only
+    Doc->>Doc: Load the written files, locate problems
+    Doc-->>Editor: Output (files, changed, removed) or problems with line
+    Editor->>Disk: write Changed, delete Removed
+```

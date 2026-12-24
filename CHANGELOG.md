@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-24
+
+### Added
+- A screenpack can be written back: `LoadDocument` reads one and keeps its files, `Save` writes the edited model. A file the edit did not touch is written byte for byte, comments and line ends included; a file that changed has only the lines of the edit rewritten, and the comments around them stay. A screen taken out of the model is removed, a new screen is written as a new file. The written screenpack is checked like a loaded one before it is returned.
+- `New` writes a screenpack that has no files yet, in a formatted layout (`$schema` and `formatVersion` first, two-space indent, short objects on one line).
+- A problem carries the `line` of the file it is about, when there is one, and `Problems` prints it as `file:line: path: reason`.
+- The WebAssembly module has `save(files, screenpackJSON)` and `create(screenpackJSON)`, which return the written files, the paths changed and removed, or the problems with file and line; its smoke test covers both.
+
 ## [0.10.0] - 2026-12-21
 
 ### Added
@@ -70,7 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/openkakutou/screenpack/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/openkakutou/screenpack/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/openkakutou/screenpack/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/openkakutou/screenpack/compare/v0.7.0...v0.8.0

@@ -19,6 +19,19 @@
 //	                { screens, fromDefault, default, warnings, problems, error };
 //	                fromDefault lists the screens and "screen/part" parts that
 //	                come from the default
+//	save(files, screenpackJSON)
+//	                writes an edited model back: files are the screenpack as it
+//	                was loaded, screenpackJSON the model (the "screenpack" of
+//	                load) with the edits. Gives { files, changed, removed,
+//	                problems, error }: files is an object of Uint8Array by path
+//	                of every JSON file of the screenpack (the unchanged ones
+//	                with the bytes they were read from, comments included),
+//	                changed and removed JSON lists of paths. The written screenpack
+//	                is checked as load checks it: problems lists {file, path,
+//	                reason, line}.
+//	create(screenpackJSON)
+//	                writes a screenpack that has no files yet: { files, changed,
+//	                problems, error }, the schemas checked (the assets are not)
 //
 // It adds no behavior: all of it lives in the root package, tested apart
 // from this file. smoke.mjs checks this file by loading the built module
@@ -39,19 +52,21 @@ const globalName = "OpenKakutouScreenpack"
 
 func main() {
 	js.Global().Set(globalName, js.ValueOf(map[string]any{
-		"load":    export("load", []string{"screenpack", "warnings", "problems"}, load),
-		"resolve": export("resolve", []string{"screens", "fromDefault", "default", "warnings", "problems"}, resolve),
+		"load":    export("load", 1, []string{"screenpack", "warnings", "problems"}, withFiles(load)),
+		"resolve": export("resolve", 1, []string{"screens", "fromDefault", "default", "warnings", "problems"}, withFiles(resolve)),
+		"save":    export("save", 2, []string{"files", "changed", "removed", "problems"}, save),
+		"create":  export("create", 1, []string{"files", "changed", "problems"}, create),
 	}))
 
 	// Registered js.Func callbacks do not keep the Go runtime alive.
 	select {}
 }
 
-// export wraps body as a JS function taking the files argument. On a wrong
+// export wraps body as a JS function taking argc arguments. On a wrong
 // argument, an error or a panic it returns the fields as null and the error
 // message, so the page never sees an exception; the problems of a
 // screenpack that fails to load go in the problems field.
-func export(name string, fields []string, body func(files fstest.MapFS) (map[string]any, error)) js.Func {
+func export(name string, argc int, fields []string, body func(args []js.Value) (map[string]any, error)) js.Func {
 	return js.FuncOf(func(this js.Value, args []js.Value) (result any) {
 		fail := func(err error) any {
 			out := nullFields(fields)
@@ -74,14 +89,10 @@ func export(name string, fields []string, body func(files fstest.MapFS) (map[str
 				result = fail(fmt.Errorf("invalid argument: %v", r))
 			}
 		}()
-		if len(args) != 1 {
-			return fail(fmt.Errorf("expected 1 argument, got %d", len(args)))
+		if len(args) != argc {
+			return fail(fmt.Errorf("expected %d argument(s), got %d", argc, len(args)))
 		}
-		files, err := filesArg(args[0])
-		if err != nil {
-			return fail(err)
-		}
-		values, err := body(files)
+		values, err := body(args)
 		if err != nil {
 			return fail(err)
 		}
@@ -91,6 +102,17 @@ func export(name string, fields []string, body func(files fstest.MapFS) (map[str
 		}
 		return out
 	})
+}
+
+// withFiles makes a body of the files argument a body of the arguments.
+func withFiles(body func(files fstest.MapFS) (map[string]any, error)) func(args []js.Value) (map[string]any, error) {
+	return func(args []js.Value) (map[string]any, error) {
+		files, err := filesArg(args[0])
+		if err != nil {
+			return nil, err
+		}
+		return body(files)
+	}
 }
 
 // nullFields is a result with every field and error null.
@@ -192,4 +214,79 @@ func resolve(files fstest.MapFS) (map[string]any, error) {
 		"screens": screensJSON, "fromDefault": fromDefaultJSON,
 		"default": defaultJSON, "warnings": warningsJSON,
 	}, nil
+}
+
+// modelArg decodes the model a page sends back, the JSON `load` gave with its edits.
+func modelArg(arg js.Value) (*screenpack.Screenpack, error) {
+	if arg.Type() != js.TypeString {
+		return nil, errors.New("screenpackJSON: expected a string")
+	}
+	var sp screenpack.Screenpack
+	if err := json.Unmarshal([]byte(arg.String()), &sp); err != nil {
+		return nil, fmt.Errorf("screenpackJSON: %w", err)
+	}
+	return &sp, nil
+}
+
+// outputOf is the result fields of an Output: the files as an object of Uint8Array.
+func outputOf(out *screenpack.Output, withRemoved bool) (map[string]any, error) {
+	files := js.Global().Get("Object").New()
+	for path, data := range out.Files {
+		bytes := js.Global().Get("Uint8Array").New(len(data))
+		js.CopyBytesToJS(bytes, data)
+		files.Set(path, bytes)
+	}
+	changed, err := field(nonNil(out.Changed))
+	if err != nil {
+		return nil, err
+	}
+	values := map[string]any{"files": files, "changed": changed}
+	if withRemoved {
+		removed, err := field(nonNil(out.Removed))
+		if err != nil {
+			return nil, err
+		}
+		values["removed"] = removed
+	}
+	return values, nil
+}
+
+func nonNil(list []string) []string {
+	if list == nil {
+		return []string{}
+	}
+	return list
+}
+
+func save(args []js.Value) (map[string]any, error) {
+	files, err := filesArg(args[0])
+	if err != nil {
+		return nil, err
+	}
+	edited, err := modelArg(args[1])
+	if err != nil {
+		return nil, err
+	}
+	doc, err := screenpack.LoadDocument(files)
+	if err != nil {
+		return nil, err
+	}
+	doc.Screenpack = edited
+	out, err := doc.Save()
+	if err != nil {
+		return nil, err
+	}
+	return outputOf(out, true)
+}
+
+func create(args []js.Value) (map[string]any, error) {
+	model, err := modelArg(args[0])
+	if err != nil {
+		return nil, err
+	}
+	out, err := screenpack.New(model)
+	if err != nil {
+		return nil, err
+	}
+	return outputOf(out, false)
 }
