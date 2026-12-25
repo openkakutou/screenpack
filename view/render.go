@@ -62,6 +62,9 @@ type Options struct {
 	PressStart bool
 	// Players is how many sides pick on the character select, 1 or 2 (0 is 2).
 	Players int
+	// TeamMenu is the side whose team menu is open on the character select, 1 or 2 (0 is none): the side has no
+	// cursor, portrait nor name yet, and neither has the one that picks after it.
+	TeamMenu int
 	// Side is the side shown as the winner (results, victory) or as the one continuing (continue): 1 or 2 (0 is 1).
 	Side int
 }
@@ -104,11 +107,20 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 		}
 		l.Title(dst, v, TitleState{Phase: phase, Entries: menu, Cursor: 1, ElapsedMs: elapsedMs, Version: "0.1.0"})
 	case "characterSelect":
+		sides := [2]SideSelect{{Shown: true, Cursor: 2}, {Shown: opts.Players != 1, Cursor: 5}}
+		var team TeamMenuState
+		if opts.TeamMenu == 1 || opts.TeamMenu == 2 {
+			picking := opts.TeamMenu - 1
+			for i := picking; i < len(sides); i++ {
+				sides[i].Shown = false
+			}
+			team = TeamMenuState{Open: true, Side: picking, Title: "Mode", Rows: []Row{{Label: "Single"}, {Label: "Simul"}, {Label: "Turns"}}, Cursor: 1, Counted: true, Count: 2}
+		}
 		l.CharacterSelect(dst, v, SelectState{
 			Title: "Select your fighter", Roster: roster, Cells: cells,
-			Sides:     [2]SideSelect{{Shown: true, Cursor: 2}, {Shown: opts.Players != 1, Cursor: 5}},
+			Sides:     sides,
 			Focus:     2,
-			TeamMenu:  TeamMenuState{Open: true, Title: "Mode", Rows: []Row{{Label: "Single"}, {Label: "Simul"}, {Label: "Turns"}}, Cursor: 1, Counted: true, Count: 2},
+			TeamMenu:  team,
 			Portraits: ports, ElapsedMs: elapsedMs,
 		})
 	case "stageSelect":

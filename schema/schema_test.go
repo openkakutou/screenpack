@@ -222,6 +222,41 @@ func TestValidate_ListsEveryProblemWithItsPathAndReason(t *testing.T) {
 	}
 }
 
+// One wrong value makes the validator refuse every other field around it as well ("not allowed here"):
+// only the wrong value is a problem.
+func TestValidate_NamesOnlyTheWrongValue(t *testing.T) {
+	cases := []struct{ name, kind, doc, path string }{
+		{"an image of another format", "title", `{"$schema": "x", "formatVersion": 1, "transition": {}, "background": [
+			{"type": "image", "anchor": "topLeft", "image": "images/photo.jpg", "opacity": 0.5}, {"type": "rect", "color": "#ffffff"}]}`, "/background/0/image"},
+		{"a menu's spacing", "title", `{"formatVersion": 1, "background": [], "menu": {"anchor": "top", "spacing": -1, "style": "a"}}`, "/menu/spacing"},
+		{"an anchor", "versus", `{"formatVersion": 1, "durationMs": 3, "name": {"p1": {"anchor": "nowhere", "style": "a"}}}`, "/name/p1/anchor"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var invalid Invalid
+			if !errors.As(Validate(c.kind, []byte(c.doc)), &invalid) || len(invalid) != 1 || invalid[0].Path != c.path {
+				t.Errorf("issues = %+v, want one at %s", invalid, c.path)
+			}
+		})
+	}
+}
+
+// A field that does not exist is still named beside a wrong value.
+func TestValidate_NamesAnUnknownFieldBesideAWrongValue(t *testing.T) {
+	var invalid Invalid
+	if !errors.As(Validate("title", []byte(`{"formatVersion": 1, "logo": {"type": "image", "image": "a.jpg", "colour": 1}}`)), &invalid) {
+		t.Fatal("accepted")
+	}
+	var paths []string
+	for _, issue := range invalid {
+		paths = append(paths, issue.Path)
+	}
+	sort.Strings(paths)
+	if strings.Join(paths, " ") != "/logo/colour /logo/image" {
+		t.Errorf("problems at %v, want /logo/colour and /logo/image", paths)
+	}
+}
+
 func TestValidate_PointsAtTheRootForAMissingField(t *testing.T) {
 	var invalid Invalid
 	if !errors.As(Validate("title", []byte(`{}`)), &invalid) || len(invalid) != 1 || invalid[0].Path != "/" {

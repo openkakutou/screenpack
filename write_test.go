@@ -194,6 +194,93 @@ func TestDocument_Save_ChangesOnlyTheLinesOfTheEdit(t *testing.T) {
 	}
 }
 
+const patchedTitle = `{
+  "formatVersion": 1,
+  "background": [ // from the back to the front
+    { "type": "rect", "color": "#000001" }, // ground
+    // the grid is ours
+    { "type": "rect", "color": "#000002", "opacity": 0.7 },
+    { "type": "rect", "color": "#000003" }, // left band
+    { "type": "rect", "color": "#000004" } // right band
+  ],
+  "version": { "style": "default" }
+}
+`
+
+// An element taken out, put in or moved among the others changes its own line only: the others keep
+// their text and the comments beside them.
+func TestDocument_Save_KeepsTheOtherElementsOfAListAsWritten(t *testing.T) {
+	ground := `    { "type": "rect", "color": "#000001" }, // ground` + "\n"
+	grid := `    // the grid is ours` + "\n" + `    { "type": "rect", "color": "#000002", "opacity": 0.7 },` + "\n"
+	left := `    { "type": "rect", "color": "#000003" }, // left band` + "\n"
+	cases := []struct {
+		name string
+		edit func(list []Element) []Element
+		want string
+	}{
+		{"the second moved to the front", func(l []Element) []Element { return []Element{l[1], l[0], l[2], l[3]} },
+			grid + ground + left + `    { "type": "rect", "color": "#000004" } // right band` + "\n"},
+		{"the third taken out, its comment kept", func(l []Element) []Element { return []Element{l[0], l[1], l[3]} },
+			ground + grid + `    // left band` + "\n" + `    { "type": "rect", "color": "#000004" } // right band` + "\n"},
+		{"the last taken out, its comment kept", func(l []Element) []Element { return l[:3] },
+			ground + grid + `    { "type": "rect", "color": "#000003" } // left band` + "\n" + `    // right band` + "\n"},
+		{"one put before the others", func(l []Element) []Element {
+			return append([]Element{{Type: "rect", Color: "#0000ff"}}, l...)
+		}, `    { "offset": [0, 0], "type": "rect", "color": "#0000ff" },` + "\n" + ground + grid + left + `    { "type": "rect", "color": "#000004" } // right band` + "\n"},
+		{"the first taken out and the last changed", func(l []Element) []Element {
+			l[3].Color = "#00000f"
+			return l[1:]
+		}, `    // ground` + "\n" + grid + left + `    { "type": "rect", "color": "#00000f" } // right band` + "\n"},
+	}
+	for _, c := range cases {
+		for _, ends := range []string{"\n", "\r\n"} {
+			t.Run(c.name+fmt.Sprintf(" %q", ends), func(t *testing.T) {
+				pack := memoryPack(t, DefaultFS(), nil)
+				pack["screens/title.json"] = &fstest.MapFile{Data: []byte(strings.ReplaceAll(patchedTitle, "\n", ends))}
+				doc, err := LoadDocument(pack)
+				if err != nil {
+					t.Fatal(err)
+				}
+				title := doc.Screenpack.Screens.Title
+				title.Background = c.edit(slices.Clone(title.Background))
+
+				out, err := doc.Save()
+
+				if err != nil {
+					t.Fatal(err)
+				}
+				head, rest, _ := strings.Cut(patchedTitle, ground)
+				_, foot, _ := strings.Cut(rest, "// right band\n")
+				want := strings.ReplaceAll(head+c.want+foot, "\n", ends)
+				if got := string(out.Files["screens/title.json"]); got != want {
+					t.Errorf("written\n%s\nwant\n%s", got, want)
+				}
+			})
+		}
+	}
+}
+
+// A field the file leaves out (an offset of [0, 0]) stays out when another one changes.
+func TestDocument_Save_AddsNoFieldTheEditDidNotTouch(t *testing.T) {
+	pack := memoryPack(t, DefaultFS(), nil)
+	pack["screens/title.json"] = &fstest.MapFile{Data: []byte(patchedTitle)}
+	doc, err := LoadDocument(pack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc.Screenpack.Screens.Title.Background[1].Color = "#00ff00"
+
+	out, err := doc.Save()
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Replace(patchedTitle, "#000002", "#00ff00", 1)
+	if got := string(out.Files["screens/title.json"]); got != want {
+		t.Errorf("written\n%s\nwant\n%s", got, want)
+	}
+}
+
 func TestDocument_Save_KeepsTheLineEndsOfTheFile(t *testing.T) {
 	pack := memoryPack(t, DefaultFS(), func(_ string, data []byte) []byte {
 		return bytes.ReplaceAll(data, []byte("\n"), []byte("\r\n"))

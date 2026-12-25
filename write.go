@@ -694,6 +694,8 @@ func (p patcher) patchObject(obj *hujson.Object, old, updated *node, indent stri
 				return err
 			}
 			obj.Members[at].Value.Value = rendered.Value
+		case had && oldMember.equal(updated.members[k]):
+			// the file leaves it out and the edit did not touch it (an offset of [0, 0])
 		default:
 			if err := p.insertMember(obj, k, updated.members[k], indent); err != nil {
 				return err
@@ -810,7 +812,192 @@ func commentsOf(extra hujson.Extra) []byte {
 	return nil
 }
 
+// listItem is an element of a list with the text around it: lead is what comes before it from its own
+// line on (its comments, the line break, the indentation), tail what follows it on its line.
+type listItem struct {
+	element    hujson.Value
+	lead, tail hujson.Extra
+}
+
+// splitLine cuts the text between two elements after its first line: the line's comment is about the
+// element before, the rest about the one after. Without a line break it is all the second's.
+func splitLine(extra hujson.Extra) (tail, lead hujson.Extra) {
+	from := 0
+	for {
+		at := bytes.IndexByte(extra[from:], '\n')
+		if at < 0 {
+			return nil, extra
+		}
+		at += from
+		line := extra[from:at]
+		block := bytes.Index(line, []byte("/*"))
+		if block >= 0 && !bytes.Contains(line[:block], []byte("//")) && !bytes.Contains(line[block:], []byte("*/")) {
+			// The break is inside a block comment: look after the end of it.
+			from += block + bytes.Index(extra[from+block:], []byte("*/")) + len("*/")
+			continue
+		}
+		if at > 0 && extra[at-1] == '\r' {
+			at--
+		}
+		return extra[:at], extra[at:]
+	}
+}
+
+// matchItems says, for each item of updated, which item of old it is: an equal one first, wherever it
+// was; one left over is an old one edited, the next after its neighbour's; -1 for a new one.
+func matchItems(old, updated []*node) []int {
+	from := make([]int, len(updated))
+	used := make([]bool, len(old))
+	for i, item := range updated {
+		from[i] = -1
+		for j := range old {
+			if !used[j] && old[j].equal(item) {
+				from[i], used[j] = j, true
+				break
+			}
+		}
+	}
+	unused := func(start int) int {
+		for j := start; j < len(old); j++ {
+			if !used[j] {
+				return j
+			}
+		}
+		return -1
+	}
+	for i := range updated {
+		if from[i] >= 0 {
+			continue
+		}
+		start := 0
+		if i > 0 {
+			start = from[i-1] + 1
+		}
+		j := unused(start)
+		if j < 0 {
+			j = unused(0)
+		}
+		if j >= 0 {
+			from[i], used[j] = j, true
+		}
+	}
+	return from
+}
+
+func allObjects(items []*node) bool {
+	return !slices.ContainsFunc(items, func(n *node) bool { return n.kind != kindObject })
+}
+
+// patchList writes a list of objects (a screen's background): an element that was only moved keeps
+// its text and its comments, one that is taken out leaves its comments to what follows.
+func (p patcher) patchList(arr *hujson.Array, old, updated *node, indent string) error {
+	items := make([]listItem, len(arr.Elements))
+	open, lead := splitLine(arr.Elements[0].BeforeExtra)
+	for i, element := range arr.Elements {
+		after := arr.AfterExtra
+		if i+1 < len(arr.Elements) {
+			after = arr.Elements[i+1].BeforeExtra
+		}
+		items[i].element, items[i].lead = element, lead
+		items[i].tail, lead = splitLine(after)
+	}
+	closing := lead
+	trailing := items[len(items)-1].element.AfterExtra != nil
+	itemIndent, multiline := lastLineIndent(items[0].lead)
+	if !multiline {
+		itemIndent = indent + "  "
+	}
+	from := matchItems(old.items, updated.items)
+
+	var out []listItem
+	var left []byte // the comments of the elements taken out, for the next one
+	place := func(i int) {
+		item := items[i]
+		for _, comment := range [][]byte{commentsOf(item.lead), commentsOf(item.tail)} {
+			comment = bytes.TrimLeft(comment, " \t\r\n")
+			if len(comment) > 0 {
+				left = append(left, p.nl+itemIndent...)
+				left = append(left, comment...)
+			}
+		}
+	}
+	removed := func(i int) bool { return !slices.Contains(from, i) }
+	next := 0
+	for i, item := range updated.items {
+		if from[i] < 0 {
+			element, err := p.value(item, itemIndent)
+			if err != nil {
+				return err
+			}
+			before := hujson.Extra(" ")
+			if multiline {
+				before = hujson.Extra(p.nl + itemIndent)
+			}
+			out = append(out, listItem{element: element, lead: before})
+			continue
+		}
+		for ; next <= from[i]; next++ {
+			if removed(next) {
+				place(next)
+			}
+		}
+		kept := items[from[i]]
+		if err := p.patch(&kept.element, old.items[from[i]], item, itemIndent); err != nil {
+			return err
+		}
+		if len(left) > 0 {
+			kept.lead = append(hujson.Extra(left), p.newLine(kept.lead, itemIndent)...)
+			left = nil
+		}
+		out = append(out, kept)
+	}
+	for ; next < len(items); next++ {
+		if removed(next) {
+			place(next)
+		}
+	}
+	if len(left) > 0 {
+		closing = append(hujson.Extra(left), p.newLine(closing, indent)...)
+	}
+
+	arr.Elements = arr.Elements[:0]
+	before := open
+	for i, item := range out {
+		lead := item.lead
+		if i > 0 && multiline && !bytes.Contains(lead, []byte("\n")) {
+			lead = p.newLine(lead, itemIndent)
+		}
+		if i == 0 && !multiline {
+			lead = items[0].lead
+		}
+		element := item.element
+		element.BeforeExtra = slices.Concat(before, lead)
+		if i == len(out)-1 {
+			element.AfterExtra = nil
+			if trailing {
+				element.AfterExtra = hujson.Extra{}
+			}
+		}
+		arr.Elements = append(arr.Elements, element)
+		before = item.tail
+	}
+	arr.AfterExtra = slices.Concat(before, closing)
+	return nil
+}
+
+// newLine is an extra that starts with a line break: itself, or a new line when it does not.
+func (p patcher) newLine(extra hujson.Extra, indent string) hujson.Extra {
+	if bytes.HasPrefix(extra, []byte("\n")) || bytes.HasPrefix(extra, []byte("\r\n")) {
+		return extra
+	}
+	return append(hujson.Extra(p.nl+indent), bytes.TrimLeft(extra, " \t")...)
+}
+
 func (p patcher) patchArray(arr *hujson.Array, old, updated *node, indent string) error {
+	list := len(arr.Elements) == len(old.items) && len(old.items) > 0 && len(updated.items) > 0
+	if list && allObjects(old.items) && allObjects(updated.items) {
+		return p.patchList(arr, old, updated, indent)
+	}
 	common := min(len(old.items), len(updated.items))
 	for i := range common {
 		itemIndent := indent + "  "

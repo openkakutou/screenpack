@@ -115,7 +115,7 @@ func Validate(kind string, jsonc []byte) error {
 	err = s.Validate(doc)
 	var verr *jsonschema.ValidationError
 	if errors.As(err, &verr) {
-		return issues(verr)
+		return withoutConsequences(issues(verr))
 	}
 	return err
 }
@@ -152,10 +152,74 @@ func issues(e *jsonschema.ValidationError) Invalid {
 	}
 	reason := e.ErrorKind.LocalizedString(printer)
 	if _, ok := e.ErrorKind.(*kind.FalseSchema); ok {
-		reason = "not allowed here"
+		reason = notAllowed
 	}
 	return Invalid{{Path: pointer(e.InstanceLocation), Reason: reason}}
 }
+
+// notAllowed is the reason of a field the schema does not have where it stands.
+const notAllowed = "not allowed here"
+
+// withoutConsequences drops the "not allowed here" that only follow from another problem: when a value
+// inside an object is wrong, the validator has read none of the object's fields, and refuses them all.
+// Such a field has a name the schemas know and a problem beside it or deeper. (A known field in the
+// wrong place beside another problem is dropped too: it is named once the other is corrected.)
+func withoutConsequences(all Invalid) Invalid {
+	names := fieldNames()
+	return slices.DeleteFunc(slices.Clone(all), func(issue Issue) bool {
+		at := strings.LastIndexByte(issue.Path, '/')
+		if issue.Reason != notAllowed || !names[issue.Path[at+1:]] {
+			return false
+		}
+		around := issue.Path[:at+1]
+		depth := strings.Count(issue.Path, "/")
+		return slices.ContainsFunc(all, func(other Issue) bool {
+			if !strings.HasPrefix(other.Path, around) || other.Path == "/" {
+				return false
+			}
+			otherDepth := strings.Count(other.Path, "/")
+			if otherDepth > depth {
+				return true
+			}
+			known := other.Reason == notAllowed && names[other.Path[strings.LastIndexByte(other.Path, '/')+1:]]
+			return otherDepth == depth && !known
+		})
+	})
+}
+
+// fieldNames are the names of every field a schema describes.
+var fieldNames = sync.OnceValue(func() map[string]bool {
+	names := map[string]bool{}
+	var collect func(v any)
+	collect = func(v any) {
+		switch v := v.(type) {
+		case []any:
+			for _, item := range v {
+				collect(item)
+			}
+		case map[string]any:
+			properties, _ := v["properties"].(map[string]any)
+			for name := range properties {
+				names[name] = true
+			}
+			for _, item := range v {
+				collect(item)
+			}
+		}
+	}
+	for _, kind := range kinds() {
+		data, err := files.ReadFile("v1/" + kind + suffix)
+		if err != nil {
+			continue
+		}
+		doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
+		if err != nil {
+			continue
+		}
+		collect(doc)
+	}
+	return names
+})
 
 func pointer(tokens []string) string {
 	if len(tokens) == 0 {

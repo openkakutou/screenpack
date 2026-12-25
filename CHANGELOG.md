@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-25
+
+### Added
+- `view.Options.TeamMenu` (`"teamMenu": 1|2` in the WASM's options) draws the character select with a side's team menu open, in place of that side's cursor, portrait and name.
+
+### Changed
+- Without it, `Draw` shows no team menu: it drew player 1's over the portrait, which the game never does.
+
+### Fixed
+- An element taken out of a screen's list, put in it or moved in it changes its own lines only when the screenpack is saved: the elements after it were written again over one another, and their comments ended beside the wrong one.
+- A save adds no field the edit did not touch (`"offset": [0, 0]` in an element whose colour changed).
+- A wrong value is one problem: every field around it was also reported, "not allowed here", `$schema` and `formatVersion` among them.
+
 ## [0.17.0] - 2026-12-24
 
 ### Added
@@ -125,7 +138,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/openkakutou/screenpack/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/openkakutou/screenpack/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/openkakutou/screenpack/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/openkakutou/screenpack/compare/v0.14.0...v0.15.0

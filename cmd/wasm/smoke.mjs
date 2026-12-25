@@ -276,4 +276,7 @@ const winner2 = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "result
 assert(JSON.stringify(winner1.ops) !== JSON.stringify(winner2.ops), "draw: the results screen wears the colour of the side that won");
 const onePlayer = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "characterSelect", 800, 450, 5000, '{"players":1}').drawing);
 assert(!onePlayer.parts.some((p) => p.id === "characterSelect/portrait/p2"), "draw: one player on the select has no second portrait");
+const teamMenu = JSON.parse(api.draw(defaultFiles, JSON.stringify(model), "characterSelect", 800, 450, 5000, '{"teamMenu":1}').drawing);
+assert(!onePlayer.parts.some((p) => p.id === "characterSelect/teamMenu"), "draw: a side that picks its fighter has no team menu open");
+assert(teamMenu.parts.some((p) => p.id === "characterSelect/teamMenu") && !teamMenu.parts.some((p) => p.id === "characterSelect/portrait/p1"), "draw: an open team menu takes the place of its side's portrait");
 assertError(api.draw(defaultFiles, JSON.stringify(model), "title", 800, 450, 0, "{"), ["drawing"], "draw: options that are not JSON");

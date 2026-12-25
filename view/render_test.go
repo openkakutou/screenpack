@@ -174,6 +174,48 @@ func TestPack_DrawWith_ShowsOneOrTwoPlayersOnTheSelect(t *testing.T) {
 	}
 }
 
+// The game opens a side's team menu before that side has a cursor, a portrait or a name: never over them.
+func TestPack_DrawWith_ShowsATeamMenuInPlaceOfItsSide(t *testing.T) {
+	pack := defaultPack(t, nil)
+	cases := []struct {
+		name    string
+		options Options
+		want    []string
+		not     []string
+	}{
+		{"no team menu", Options{}, []string{"portrait/p1", "portrait/p2"}, []string{"teamMenu"}},
+		{"player 1's", Options{TeamMenu: 1}, []string{"teamMenu"}, []string{"portrait/p1", "name/p1", "portrait/p2", "name/p2"}},
+		{"player 2's", Options{TeamMenu: 2}, []string{"teamMenu", "portrait/p1", "name/p1"}, []string{"portrait/p2", "name/p2"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			drawing, err := pack.DrawWith("characterSelect", 1280, 720, 5000, c.options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			has := func(id string) bool {
+				return slices.ContainsFunc(drawing.Parts, func(p Part) bool { return p.ID == "characterSelect/"+id })
+			}
+			for _, id := range c.want {
+				if !has(id) {
+					t.Errorf("%s is not drawn", id)
+				}
+			}
+			for _, id := range c.not {
+				if has(id) {
+					t.Errorf("%s is drawn", id)
+				}
+			}
+			if menu := slices.IndexFunc(drawing.Parts, func(p Part) bool { return p.ID == "characterSelect/teamMenu" }); menu >= 0 {
+				left := drawing.Parts[menu].X < 640
+				if left != (c.options.TeamMenu == 1) {
+					t.Errorf("the menu is at %v", drawing.Parts[menu].X)
+				}
+			}
+		})
+	}
+}
+
 // The sample names are made up: none belongs to a real game.
 func TestSampleNames_AreNeutral(t *testing.T) {
 	for _, real := range []string{"Kyo", "Iori", "Terry", "Mai", "Ryu", "Ken", "Chun-Li", "Guile", "Sagat", "Vega", "Zangief", "Blanka", "Dhalsim", "Honda", "Balrog", "Cammy", "Akuma", "Sakura", "Dan", "Rose"} {
