@@ -4,13 +4,14 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"unicode/utf8"
 )
 
 // ScreenNames are the screens of a screenpack, in the order the game's
 // flow meets them.
 var ScreenNames = []string{
 	"title", "characterSelect", "stageSelect", "matchSetup", "versus", "options",
-	"pause", "moveList", "results", "continue", "victory", "error",
+	"pause", "moveList", "dialogue", "results", "continue", "victory", "error",
 }
 
 // Part is a part of a screen as drawn: its id ("title/logo",
@@ -65,7 +66,8 @@ type Options struct {
 	// TeamMenu is the side whose team menu is open on the character select, 1 or 2 (0 is none): the side has no
 	// cursor, portrait nor name yet, and neither has the one that picks after it.
 	TeamMenu int
-	// Side is the side shown as the winner (results, victory) or as the one continuing (continue): 1 or 2 (0 is 1).
+	// Side is the side shown as the winner (results, victory), as the one continuing (continue) or as the one that
+	// talks (dialogue): 1 or 2 (0 is 1).
 	Side int
 }
 
@@ -148,6 +150,8 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 			line("Fireball", "D, DF, F + A"), line("Uppercut", "F, D, DF + B"), line("Spin kick", "D, DB, B + C"),
 			line("Super", "D, DF, F, D, DF, F + A"), line("Throw", "F + C"), line("Taunt", "Start"),
 			line("Dash", "F, F"), line("Backdash", "B, B"), line("Roll", "D, DF, F + A + B"), line("Guard cancel", "F + A + B")}})
+	case "dialogue":
+		l.sampleDialogue(dst, v, side, elapsedMs)
 	case "results":
 		l.Results(dst, v, ResultsState{Side: side, Message: "Player 1 wins", Score: "2 - 0", Winner: "Alex", WinnerChar: 0, Portraits: ports, Entries: []string{"Rematch", "Back to selection"}, Cursor: 0, ElapsedMs: elapsedMs})
 	case "continue":
@@ -160,6 +164,27 @@ func (p *Pack) DrawWith(screen string, w, h, elapsedMs int, opts Options) (*Draw
 		return nil, fmt.Errorf("unknown screen %q", screen)
 	}
 	return &Drawing{Width: w, Height: h, Ops: dst.Ops, Glyphs: dst.Glyphs, Parts: p.parts(dst)}, nil
+}
+
+// sampleDialogue is a dialogue where side talks and the other has spoken, the portraits those of the sample roster.
+func (l *Layout) sampleDialogue(dst *DrawList, v View, side Side, elapsedMs int) {
+	const sampleW, sampleH = 140, 200
+	state := DialogueState{Side: side, Started: true, ElapsedMs: elapsedMs, Lines: [2]DialogueLine{
+		{Name: "Alex", Text: "So you came after all.\nI was about to go home."},
+		{Name: "Blake", Text: "Go home? You would have missed the best part of the evening."},
+	}}
+	for i := range state.Lines {
+		line := &state.Lines[i]
+		line.Typed = utf8.RuneCountInString(line.Text)
+		line.Face = DialogueFace{Picture: i, W: sampleW, H: sampleH, BaseW: sampleW, BaseH: sampleH, Shown: true}
+	}
+	l.Dialogue(dst, v, state)
+	for i := range dst.Ops {
+		if dst.Ops[i].Kind == OpPicture {
+			dst.Ops[i].Kind = OpPortrait
+			dst.Ops[i].Portrait = PortraitRef{Character: dst.Ops[i].Picture, Large: true}
+		}
+	}
 }
 
 // parts are the marks of a list with their boxes; a part with no op is left out.

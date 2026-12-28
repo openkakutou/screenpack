@@ -546,6 +546,7 @@ func reflectScreens(s *Screens) map[string]any {
 	add("options", s.Options != nil, s.Options)
 	add("pause", s.Pause != nil, s.Pause)
 	add("moveList", s.MoveList != nil, s.MoveList)
+	add("dialogue", s.Dialogue != nil, s.Dialogue)
 	add("results", s.Results != nil, s.Results)
 	add("continue", s.Continue != nil, s.Continue)
 	add("victory", s.Victory != nil, s.Victory)

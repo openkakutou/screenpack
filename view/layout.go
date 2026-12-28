@@ -24,6 +24,8 @@ type Layout struct {
 	pack    *Pack
 	rows    []Row
 	wrapped wrapCache
+	// spans are the lines of a dialogue's text, reused between frames.
+	spans [][2]int
 	// side is "p1" or "p2" while a screen that has a winner is drawn: the elements of that side are drawn.
 	side string
 }

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-28
+
+### Added
+- The screen `dialogue` (`screens/dialogue.json`): what two fighters say to each other over the match, with a portrait, a name and a text typed letter by letter on each side. A pack without it uses the default's.
+- `view.Layout.Dialogue` draws it, and `view.OpPicture` is an op for a picture of the host's own, which the host numbers.
+- An element with a `side` is drawn on `dialogue` while the line shown is that side's.
+
 ## [0.18.0] - 2026-12-25
 
 ### Added
@@ -138,7 +145,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Screenpack format specification (`docs/format.md`), format version 1: root `screenpack.json`, one JSONC file per screen with per-screen fallback to `default`, anchor + offset layout in screen-height units, sprite sheets, text styles, transitions, menus, music and sounds, every screen's parts, a complete example and the validation rules.
 
-[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/openkakutou/screenpack/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/openkakutou/screenpack/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/openkakutou/screenpack/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/openkakutou/screenpack/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/openkakutou/screenpack/compare/v0.15.0...v0.16.0

@@ -190,7 +190,7 @@ func TestResolved_FromDefault_ListsBorrowedScreensAndParts(t *testing.T) {
 	// valid() has a title (logo and menu) and a pause (title); the default's
 	// title also has demo, pressStart and version, its pause a dim and a menu.
 	want := []string{
-		"characterSelect", "continue", "error", "matchSetup", "moveList", "options",
+		"characterSelect", "continue", "dialogue", "error", "matchSetup", "moveList", "options",
 		"pause/dim", "pause/menu", "results", "stageSelect",
 		"title/demo", "title/pressStart", "title/version", "versus", "victory",
 	}

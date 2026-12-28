@@ -171,6 +171,8 @@ func screenBase(s *screenpack.Screens, screen string) *screenpack.Screen {
 		return &s.MatchSetup.Screen
 	case "versus":
 		return &s.Versus.Screen
+	case "dialogue":
+		return &s.Dialogue.Screen
 	case "results":
 		return &s.Results.Screen
 	case "characterSelect":

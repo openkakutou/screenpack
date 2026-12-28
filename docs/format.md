@@ -98,7 +98,7 @@ An element is one drawn thing. Every element has `type` and the layout fields ab
 |---|---|---|
 | `visible` | boolean | Default `true`; `false` keeps the element out without deleting it. |
 | `opacity` | number 0–1 | Default `1`. |
-| `side` | `p1` or `p2`, optional | Draws the element only when that player side won the match (results, victory) or is the one continuing (continue), so a screen can wear the winner's colour. On any other screen, and when the game does not say which side, an element with a `side` is not drawn: keep a side-less element for what every case shows. |
+| `side` | `p1` or `p2`, optional | Draws the element only when that player side won the match (results, victory) or is the one continuing (continue), or while the line shown is its own (dialogue), so a screen can wear the winner's colour. On any other screen, and when the game does not say which side, an element with a `side` is not drawn: keep a side-less element for what every case shows. |
 | `transition` | object | How it appears and leaves (see [Transitions](#transitions)). |
 
 | `type` | Extra fields | Draws |
@@ -290,6 +290,18 @@ Option values are settings (`gameplay.json`, `audio.json`, `video.json`, `contro
 | `list` | `style`, `visibleLines`, `lineSpacing` + layout | The character's moves, from its own files. |
 | `buttons` | `sheet`, and `frames`: a frame id per button id (`up`, `down`, `forward`, `back`, `a`, `b`, `c`, `x`, `y`, `z`, `start`) | Icons replacing button names in the moves. Missing icons fall back to text. |
 | `scrollbar` | `track`, `thumb`: elements | Shown when the list is longer than `visibleLines`. |
+
+### `dialogue.json` — dialogue
+
+What two fighters say to each other (Ikemen GO's `Dialogue`), drawn over the match, whose lifebars are hidden meanwhile. The elements of `background` and `foreground` show as soon as it starts, the parts below half a second later.
+
+| Part | Fields | The game fills it with |
+|---|---|---|
+| `portrait` | `p1`, `p2`: layout, `mirrorP2` | The portrait each side shows: the speaker's on `p1` and its enemy's on `p2` until a line asks for another one. A moving portrait keeps the size of its still one. |
+| `name` | `p1`, `p2`: `style` + layout | The name each side shows. |
+| `text` | `p1`, `p2`: `style`, `width` (units, > 0), `lineSpacing` (units, default 1.25 times the style's size) + layout | What each side says, typed letter by letter and wrapped inside `width`. The layout places the block, which grows downward from a `top` pivot. |
+
+An element with a `side` is drawn while the line shown is that side's: a frame around the one that talks. How fast the text is typed and how long a line stays are the match's, not the screenpack's: they hold the start of the fight.
 
 ### `results.json` — results
 

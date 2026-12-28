@@ -38,6 +38,8 @@ const (
 	// OpPortrait draws a character's portrait, like OpImage but from the
 	// character's own sprite file: Portrait says which.
 	OpPortrait
+	// OpPicture draws a picture of the host's own, like OpImage: Picture is the number the host gave it.
+	OpPicture
 )
 
 // PortraitRef names a portrait: the Character-th of the game's roster, its
@@ -73,6 +75,7 @@ type Op struct {
 	Color          Color
 	Asset          Asset
 	Portrait       PortraitRef
+	Picture        int
 	U0, V0, U1, V1 float32
 	Font           FontRef
 	Px             int

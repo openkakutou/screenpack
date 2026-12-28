@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/openkakutou/screenpack/main/schema/v1/dialogue.schema.json",
+  "formatVersion": 1,
+  "background": [
+    { "type": "rect", "anchor": "top", "offset": [0, 12], "size": [400, 28], "color": "#0b0b10e0" },
+    { "type": "rect", "anchor": "top", "offset": [0, 12], "size": [400, 0.4], "color": "#f0384a80" },
+    { "type": "rect", "anchor": "top", "offset": [0, 39.6], "size": [400, 0.4], "color": "#f0384a80" },
+    { "type": "rect", "anchor": "bottom", "offset": [0, -12], "size": [400, 28], "color": "#0b0b10e0" },
+    { "type": "rect", "anchor": "bottom", "offset": [0, -39.6], "size": [400, 0.4], "color": "#3d8bff80" },
+    { "type": "rect", "anchor": "bottom", "offset": [0, -12], "size": [400, 0.4], "color": "#3d8bff80" },
+    { "type": "rect", "anchor": "top", "offset": [0, 12], "size": [400, 0.4], "color": "#f0384a", "side": "p1" },
+    { "type": "rect", "anchor": "top", "offset": [0, 39.6], "size": [400, 0.4], "color": "#f0384a", "side": "p1" },
+    { "type": "rect", "anchor": "bottom", "offset": [0, -39.6], "size": [400, 0.4], "color": "#3d8bff", "side": "p2" },
+    { "type": "rect", "anchor": "bottom", "offset": [0, -12], "size": [400, 0.4], "color": "#3d8bff", "side": "p2" }
+  ],
+  "transition": { "in": { "kind": "fade", "ms": 200 }, "out": { "kind": "fade", "ms": 200 } },
+  "portrait": { "p1": { "anchor": "topLeft", "offset": [2, 12.4], "size": [null, 27.2] },
+                "p2": { "anchor": "bottomRight", "offset": [-2, -12.4], "size": [null, 27.2] } },
+  "name": { "p1": { "style": "dialogueNameP1", "anchor": "topLeft", "offset": [31, 14.5] },
+            "p2": { "style": "dialogueNameP2", "anchor": "bottomLeft", "pivot": "topLeft", "offset": [4, -37.5] } },
+  "text": { "p1": { "style": "dialogueText", "anchor": "topLeft", "offset": [31, 21], "width": 98, "lineSpacing": 4.7 },
+            "p2": { "style": "dialogueText", "anchor": "bottomLeft", "pivot": "topLeft", "offset": [4, -31], "width": 98, "lineSpacing": 4.7 } },
+  "textStyles": {
+    "dialogueNameP1": { "font": "display", "size": 4.6, "color": "#ff8f9a", "fit": { "width": 98, "minSize": 3.4 } },
+    "dialogueNameP2": { "font": "display", "size": 4.6, "color": "#8fbcff", "fit": { "width": 98, "minSize": 3.4 } },
+    "dialogueText": { "font": "body", "size": 3.8, "color": "#ececf0" }
+  }
+}

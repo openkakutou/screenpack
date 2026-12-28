@@ -122,7 +122,7 @@ type Element struct {
 	Opacity    *float64    `json:"opacity"`
 	Transition *Transition `json:"transition"`
 	// Side, "p1" or "p2", shows the element only when that side won the match (results, victory) or is the
-	// one continuing (continue); on any other screen it is not drawn.
+	// one continuing (continue), or while the line shown is that side's (dialogue); on any other screen it is not drawn.
 	Side string `json:"side"`
 	// Image is a still image; Sheet with Animation or Frame shows a sprite
 	// sheet instead.
@@ -373,6 +373,22 @@ type Scrollbar struct {
 	Thumb *Element `json:"thumb"`
 }
 
+// Dialogue is what two fighters say to each other, drawn over the match.
+type Dialogue struct {
+	Screen
+	Portrait *Portraits           `json:"portrait"`
+	Name     *Sides[TextPart]     `json:"name"`
+	Text     *Sides[DialogueText] `json:"text"`
+}
+
+// DialogueText is what a side says, wrapped inside Width units, its lines LineSpacing units apart
+// (0 is 1.25 times the style's size).
+type DialogueText struct {
+	TextPart
+	Width       float64 `json:"width"`
+	LineSpacing float64 `json:"lineSpacing"`
+}
+
 // Results is the results screen.
 type Results struct {
 	Screen
@@ -430,6 +446,7 @@ type Screens struct {
 	Options         *Options         `json:"options,omitempty"`
 	Pause           *Pause           `json:"pause,omitempty"`
 	MoveList        *MoveList        `json:"moveList,omitempty"`
+	Dialogue        *Dialogue        `json:"dialogue,omitempty"`
 	Results         *Results         `json:"results,omitempty"`
 	Continue        *Continue        `json:"continue,omitempty"`
 	Victory         *Victory         `json:"victory,omitempty"`
@@ -464,6 +481,9 @@ func (s *Screens) slot(name string) any {
 	case "moveList":
 		s.MoveList = &MoveList{}
 		return s.MoveList
+	case "dialogue":
+		s.Dialogue = &Dialogue{}
+		return s.Dialogue
 	case "results":
 		s.Results = &Results{}
 		return s.Results

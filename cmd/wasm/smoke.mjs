@@ -84,7 +84,7 @@ function readFolder(dir) {
 
 const screenNames = [
 	"title", "characterSelect", "stageSelect", "matchSetup", "versus", "options",
-	"pause", "moveList", "results", "continue", "victory", "error",
+	"pause", "moveList", "dialogue", "results", "continue", "victory", "error",
 ];
 
 const defaultFiles = readFolder(path.join(repoRoot, "default"));
